@@ -1,0 +1,261 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: #f4f1ea;
+    color: #111;
+    overflow-x: hidden;
+}
+
+/* NAVBAR */
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 60px;
+    border-bottom: 1px solid #ddd;
+}
+
+header h1 {
+    font-size: 22px;
+    letter-spacing: 2px;
+    font-family: 'Playfair Display', serif;
+}
+
+nav a {
+    margin-left: 30px;
+    text-decoration: none;
+    color: #111;
+    font-size: 14px;
+    letter-spacing: 1px;
+}
+
+/* Highlight Login */
+.auth-btn {
+    padding: 7px 16px;
+    border-radius: 18px;
+    border: 1px solid #111;
+    transition: 0.3s ease;
+}
+
+.login-btn {
+    background: transparent;
+}
+
+.login-btn:hover {
+    background: #111;
+    color: white;
+}
+
+/* HERO */
+.hero {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 80vh;
+    background: url('https://cdn.pixabay.com/photo/2016/11/18/15/05/beach-1835213_640.jpg') center/cover no-repeat;
+    position: relative;
+}
+
+.hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.35);
+}
+
+.hero-text {
+    position: relative;
+    color: #fff;
+    text-align: center;
+}
+
+.hero-text h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 72px;
+    letter-spacing: 4px;
+}
+
+.hero-text p {
+    margin-top: 15px;
+    font-size: 16px;
+    letter-spacing: 1px;
+}
+
+/* SERVICES SLIDER */
+.services-slider {
+    position: relative;
+    padding: 120px 0;
+}
+
+.services-title {
+    writing-mode: vertical-rl;
+    font-family: 'Playfair Display', serif;
+    font-size: 48px;
+    letter-spacing: 6px;
+    position: absolute;
+    left: 40px;
+    top: 50%;
+    transform: translateY(-50%) rotate(180deg);
+}
+
+.slider-container {
+    margin-left: 140px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+}
+
+.slider-container::-webkit-scrollbar {
+    display: none;
+}
+
+.slider-track {
+    display: flex;
+    gap: 80px;
+    padding: 60px 120px;
+}
+
+.service-card {
+    min-width: 380px;
+    background: rgba(255,255,255,0.65);
+    backdrop-filter: blur(16px);
+    border-radius: 22px;
+    box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+    scroll-snap-align: center;
+    transition: transform 0.4s ease, opacity 0.4s ease;
+    opacity: 0.5;
+}
+
+.service-card:hover {
+    transform: translateY(-12px);
+    opacity: 1;
+}
+
+.service-card img {
+    width: 100%;
+    height: 240px;
+    object-fit: cover;
+    border-radius: 22px 22px 0 0;
+}
+
+.service-card h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    margin: 20px;
+}
+
+.service-card p {
+    font-size: 14px;
+    margin: 0 20px 30px;
+    line-height: 1.7;
+    opacity: 0.85;
+}
+
+/* MISSION */
+.mission {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 80px 60px;
+    gap: 40px;
+    align-items: center;
+}
+
+.mission img {
+    width: 100%;
+    border-radius: 6px;
+}
+
+.mission-text p {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    line-height: 1.6;
+}
+
+.mission-text button {
+    margin-top: 20px;
+    padding: 12px 30px;
+    border: 1px solid #111;
+    background: none;
+    cursor: pointer;
+}
+
+/* PROCESS */
+.process {
+    background: #111;
+    color: #fff;
+    padding: 80px 60px;
+}
+
+.step {
+    margin-bottom: 40px;
+}
+
+.step h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    margin-bottom: 10px;
+}
+
+.step p {
+    font-size: 14px;
+    color: #ccc;
+    max-width: 700px;
+}
+
+/* CTA */
+.cta {
+    text-align: center;
+    padding: 80px 40px;
+}
+
+.cta h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 42px;
+}
+
+.cta button {
+    margin: 20px 10px;
+    padding: 14px 32px;
+    border: 1px solid #111;
+    background: none;
+    cursor: pointer;
+}
+
+footer {
+    padding: 30px;
+    text-align: center;
+    border-top: 1px solid #ccc;
+    font-size: 13px;
+}
+
+@media (max-width: 768px) {
+    .hero-text h2 {
+        font-size: 48px;
+    }
+
+    .services-title {
+        position: static;
+        writing-mode: horizontal-tb;
+        transform: none;
+        margin-left: 30px;
+        margin-bottom: 20px;
+    }
+
+    .slider-container {
+        margin-left: 0;
+    }
+
+    .slider-track {
+        padding: 30px;
+        gap: 40px;
+    }
+
+    .mission {
+        grid-template-columns: 1fr;
+    }
+}

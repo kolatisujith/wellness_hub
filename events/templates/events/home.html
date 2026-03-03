@@ -1,0 +1,143 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Wellness Hub</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/home_styles.css' %}">
+</head>
+
+<body>
+
+{% if messages %}
+    <div style="position: fixed; top: 100px; right: 20px; z-index: 2000; max-width: 300px;">
+        {% for message in messages %}
+            <div style="background: white; padding: 15px 25px; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); margin-bottom: 10px; border-left: 5px solid {% if message.tags == 'error' %}#f44336{% elif message.tags == 'success' %}#4CAF50{% else %}#FF9800{% endif %}; font-size: 14px;">
+                {{ message }}
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+<header>
+    <a href="{% url 'home' %}" style="text-decoration: none; color: inherit;"><h1>WELLNESS HUB</h1></a>
+    <nav>
+        <a href="/events/">Events</a>
+        <a href="/workshops/">Workshops</a>
+        <a href="/programs/">Programs</a>
+        <a href="/about/">About</a>
+        <a href="{% url 'contact' %}">Contact</a>
+
+        {% if user.is_authenticated %}
+            {% if user.profile.role == 'Organizer' %}
+                <a href="{% url 'organizer_dashboard' %}">Dashboard</a>
+            {% endif %}
+            <a href="{% url 'profile' %}" class="auth-btn login-btn">Profile</a>
+            <a href="{% url 'logout' %}" class="auth-btn login-btn" onclick="return confirm('Are you sure you want to log out?');">Logout</a>
+        {% else %}
+            <a href="{% url 'login' %}" class="auth-btn login-btn">Login</a>
+        {% endif %}
+    </nav>
+</header>
+
+<section class="hero">
+    <div class="hero-text">
+        <h2>WELLNESS HUB</h2>
+        <p>Wellness events and workshops for a healthier, happier life</p>
+    </div>
+</section>
+
+<section class="services-slider">
+    <h3 class="services-title">SERVICES</h3>
+
+    <div class="slider-container">
+        <div class="slider-track">
+
+            <div class="service-card">
+                <img src="https://images.unsplash.com/photo-1506126613408-eca07ce68773">
+                <h4>Wellness Events</h4>
+                <p>Community-driven wellness events focused on physical and emotional health.</p>
+            </div>
+
+            <div class="service-card">
+                <img src="https://images.unsplash.com/photo-1549576490-b0b4831ef60a">
+                <h4>Health Workshops</h4>
+                <p>Expert-led workshops designed to build healthy habits and lifestyles.</p>
+            </div>
+
+            <div class="service-card">
+                <img src="https://images.unsplash.com/photo-1518611012118-696072aa579a">
+                <h4>Yoga & Meditation</h4>
+                <p>Mindfulness sessions that improve balance, focus, and inner peace.</p>
+            </div>
+
+            <div class="service-card">
+                <img src="https://images.unsplash.com/photo-1490645935967-10de6ba17061">
+                <h4>Nutrition Guidance</h4>
+                <p>Personalized nutrition plans for sustainable and healthy living.</p>
+            </div>
+
+            <div class="service-card">
+                <img src="https://images.unsplash.com/photo-1526256262350-7da7584cf5eb">
+                <h4>Mental Wellbeing</h4>
+                <p>Support programs for emotional resilience and stress management.</p>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<section class="mission">
+    <img src="https://images.unsplash.com/photo-1545205597-3d9d02c29597" alt="Wellness">
+    <div class="mission-text">
+        <p>
+            Wellness Hub is dedicated to improving physical, mental, and emotional wellbeing
+            by connecting people of all ages with expert-led wellness events and workshops.
+        </p>
+        <a href="{% url 'about' %}"><button>ABOUT US</button></a>
+    </div>
+</section>
+
+<section class="process">
+    <div class="step">
+        <h4>[01] DISCOVER & REGISTER</h4>
+        <p>Explore wellness events and workshops based on your interests and health goals.</p>
+    </div>
+
+    <div class="step">
+        <h4>[02] EVENT & WORKSHOP MANAGEMENT</h4>
+        <p>Organizers can easily create, schedule, and manage wellness programs.</p>
+    </div>
+
+    <div class="step">
+        <h4>[03] PARTICIPATE & ENGAGE</h4>
+        <p>Attend sessions, access resources, and engage with wellness experts.</p>
+    </div>
+
+    <div class="step">
+        <h4>[04] FEEDBACK & GROWTH</h4>
+        <p>Share feedback and track progress to improve your wellbeing journey.</p>
+    </div>
+</section>
+
+<section class="cta">
+    <h2>Start Your Wellness Journey Today</h2>
+    <div style="display: flex; justify-content: center; gap: 15px; flex-wrap: wrap;">
+        {% if user.is_authenticated and user.profile.role == 'Organizer' %}
+            <a href="{% url 'create_event' %}"><button>Host an Event</button></a>
+            <a href="{% url 'create_workshop' %}"><button>Host a Workshop</button></a>
+            <a href="{% url 'create_program' %}"><button>Host a Program</button></a>
+        {% endif %}
+    </div>
+</section>
+
+<footer>
+    © 2026 Wellness Hub. All rights reserved.
+</footer>
+
+</body>
+</html>

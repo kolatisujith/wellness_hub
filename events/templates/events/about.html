@@ -1,0 +1,313 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>About • Wellness Hub</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+
+        body {
+            font-family:'Inter', sans-serif;
+            background:#f4f1ea;
+            color:#111;
+            animation: fadeIn 0.6s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity:0; transform: translateY(10px); }
+            to { opacity:1; transform: translateY(0); }
+        }
+
+        /* 🔥 Navbar */
+        header {
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            padding:18px 60px;
+            backdrop-filter: blur(12px);
+            background: rgba(244,241,234,0.75);
+            border-bottom:1px solid rgba(0,0,0,0.08);
+            position: sticky;
+            top:0;
+        }
+
+        header h1 {
+            font-family:'Playfair Display', serif;
+            font-size:22px;
+            letter-spacing:2px;
+        }
+
+        nav a {
+            margin-left:30px;
+            text-decoration:none;
+            color:#111;
+            font-size:14px;
+        }
+
+        /* 🔥 Hero */
+        .hero {
+            height: 320px;
+            background: url('https://images.unsplash.com/photo-1545205597-3d9d02c29597') center/cover no-repeat;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            position: relative;
+        }
+
+        .hero::after {
+            content:"";
+            position:absolute;
+            inset:0;
+            background: rgba(0,0,0,0.45);
+        }
+
+        .hero-text {
+            position: relative;
+            color:white;
+            text-align:center;
+        }
+
+        .hero-text h2 {
+            font-family:'Playfair Display', serif;
+            font-size:46px;
+            letter-spacing:3px;
+        }
+
+        .hero-text p {
+            margin-top:10px;
+            font-size:15px;
+            opacity:0.85;
+        }
+
+        /* 🔥 Sections */
+        section {
+            max-width:1100px;
+            margin:auto;
+            padding:70px 20px;
+        }
+
+        h3 {
+            font-family:'Playfair Display', serif;
+            font-size:32px;
+            margin-bottom:20px;
+        }
+
+        p {
+            font-size:15px;
+            line-height:1.8;
+            opacity:0.75;
+        }
+
+        /* 🔥 Grid */
+        .grid {
+            display:grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px,1fr));
+            gap:30px;
+            margin-top:30px;
+        }
+
+        .card {
+            background: rgba(255,255,255,0.75);
+            backdrop-filter: blur(10px);
+            padding:25px;
+            border-radius:18px;
+            box-shadow:0 15px 35px rgba(0,0,0,0.08);
+            transition:0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+        }
+
+        .card h4 {
+            margin-bottom:10px;
+            font-size:18px;
+        }
+
+        /* 🔥 Stats */
+        .stats {
+            background:#111;
+            color:white;
+            text-align:center;
+            padding:60px 20px;
+        }
+
+        .stats-grid {
+            display:grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px,1fr));
+            gap:30px;
+            max-width:900px;
+            margin:auto;
+        }
+
+        .stat h2 {
+            font-size:36px;
+            font-family:'Playfair Display', serif;
+        }
+
+        .stat p {
+            opacity:0.6;
+            margin-top:6px;
+        }
+
+        /* 🔥 Team */
+        .team img {
+            width:100%;
+            border-radius:14px;
+            height:220px;
+            object-fit:cover;
+        }
+
+        footer {
+            text-align:center;
+            padding:30px;
+            border-top:1px solid rgba(0,0,0,0.08);
+            font-size:13px;
+            opacity:0.6;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <a href="{% url 'home' %}" style="text-decoration: none; color: inherit;"><h1>WELLNESS HUB</h1></a>
+    <nav>
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'events' %}">Events</a>
+        <a href="{% url 'workshops' %}">Workshops</a>
+        <a href="{% url 'programs' %}">Programs</a>
+        <a href="{% url 'about' %}">About</a>
+        {% if user.is_authenticated %}
+            {% if user.profile.role == 'Organizer' %}
+                <a href="{% url 'organizer_dashboard' %}">Dashboard</a>
+            {% endif %}
+            <a href="{% url 'profile' %}">Profile</a>
+            <a href="{% url 'logout' %}">Logout</a>
+        {% else %}
+            <a href="{% url 'login' %}">Login</a>
+        {% endif %}
+    </nav>
+</header>
+
+<!-- 🔥 Hero -->
+<section class="hero">
+    <div class="hero-text">
+        <h2>ABOUT WELLNESS HUB</h2>
+        <p>Empowering healthier, happier lifestyles</p>
+    </div>
+</section>
+
+<!-- 🔥 Mission -->
+<section>
+    <h3>Our Mission</h3>
+    <p>
+        Wellness Hub was founded on the belief that true health is more than just the absence of illness. It is a proactive, daily commitment to balance, growth, and joy. 
+        Our mission is to democratize high-quality wellness education and experiences, making them accessible to everyone, everywhere. 
+    </p>
+    <p style="margin-top: 20px;">
+        We strive to bridge the gap between wellness experts and those seeking change, providing a platform where knowledge is shared, communities are built, and transformative lifestyle shifts become a reality.
+    </p>
+</section>
+
+<!-- 🔥 Our Values -->
+<section style="background: white; border-radius: 30px; padding: 60px 40px; margin-top: 40px; box-shadow: 0 10px 40px rgba(0,0,0,0.03);">
+    <h3>Our Core Values</h3>
+    <div class="grid">
+        <div class="card" style="background: #fdfdfd;">
+            <h4>🌱 Authenticity</h4>
+            <p>We prioritize evidence-based practices and genuine expert guidance over wellness trends.</p>
+        </div>
+        <div class="card" style="background: #fdfdfd;">
+            <h4>🌍 Inclusivity</h4>
+            <p>Wellness is for every body. We design our programs to be accessible to all ages and backgrounds.</p>
+        </div>
+        <div class="card" style="background: #fdfdfd;">
+            <h4>🧘 Mindfulness</h4>
+            <p>We believe presence is the foundation of change. Every session we host encourages mindful action.</p>
+        </div>
+        <div class="card" style="background: #fdfdfd;">
+            <h4>📈 Continuous Growth</h4>
+            <p>Wellness is a journey, not a destination. We support lifelong learning and incremental progress.</p>
+        </div>
+    </div>
+</section>
+
+<!-- 🔥 Why Choose Us -->
+<section>
+    <h3>Why Choose Wellness Hub?</h3>
+
+    <div class="grid">
+        <div class="card">
+            <h4>🌿 Expert Guidance</h4>
+            <p>Learn from certified instructors, coaches, and wellness professionals.</p>
+        </div>
+
+        <div class="card">
+            <h4>💡 Holistic Approach</h4>
+            <p>We focus on mind, body, and nutrition for complete wellbeing.</p>
+        </div>
+
+        <div class="card">
+            <h4>🤝 Community Driven</h4>
+            <p>Join a supportive wellness community that grows together.</p>
+        </div>
+    </div>
+</section>
+
+<!-- 🔥 Stats -->
+<div class="stats">
+    <div class="stats-grid">
+        <div class="stat">
+            <h2>150+</h2>
+            <p>Events Hosted</p>
+        </div>
+
+        <div class="stat">
+            <h2>50+</h2>
+            <p>Expert Trainers</p>
+        </div>
+
+        <div class="stat">
+            <h2>10K+</h2>
+            <p>Happy Participants</p>
+        </div>
+    </div>
+</div>
+
+<!-- 🔥 Team -->
+<section>
+    <h3>Meet Our Experts</h3>
+
+    <div class="grid team">
+        <div class="card">
+            <img src="https://images.unsplash.com/photo-1556157382-97eda2d62296">
+            <h4>Anjali Sharma</h4>
+            <p>Yoga & Mindfulness Coach</p>
+        </div>
+
+        <div class="card">
+            <img src="https://images.unsplash.com/photo-1544723795-3fb6469f5b39">
+            <h4>Dr. Meera Nair</h4>
+            <p>Nutrition Specialist</p>
+        </div>
+
+        <div class="card">
+            <img src="https://images.unsplash.com/photo-1527980965255-d3b416303d12">
+            <h4>Rahul Verma</h4>
+            <p>Meditation & Breathwork Expert</p>
+        </div>
+    </div>
+</section>
+
+<footer>
+    © 2026 Wellness Hub. All rights reserved.
+</footer>
+
+</body>
+</html>

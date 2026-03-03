@@ -1,0 +1,301 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Events • Wellness Hub</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f4f1ea;
+            color: #111;
+        }
+
+        /* 🔥 Glass Navbar */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 60px;
+            backdrop-filter: blur(10px);
+            background: rgba(244, 241, 234, 0.7);
+            border-bottom: 1px solid rgba(0,0,0,0.08);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        header h1 {
+            font-size: 22px;
+            letter-spacing: 2px;
+            font-family: 'Playfair Display', serif;
+        }
+
+        nav a {
+            margin-left: 30px;
+            text-decoration: none;
+            color: #111;
+            font-size: 14px;
+            position: relative;
+        }
+
+        nav a::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: -6px;
+            width: 0;
+            height: 1px;
+            background: #111;
+            transition: 0.3s ease;
+        }
+
+        nav a:hover::after {
+            width: 100%;
+        }
+
+        /* 🔥 Page Hero */
+        .page-title {
+            text-align: center;
+            padding: 70px 20px 40px;
+        }
+
+        .page-title h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 52px;
+            letter-spacing: 4px;
+        }
+
+        .page-title p {
+            margin-top: 10px;
+            font-size: 15px;
+            opacity: 0.6;
+        }
+
+        /* 🔥 Events Grid */
+        .events-container {
+            max-width: 1250px;
+            margin: auto;
+            padding: 20px 20px 90px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 35px;
+        }
+
+        /* 🔥 Event Card */
+        .event-card {
+            background: rgba(255,255,255,0.65);
+            backdrop-filter: blur(12px);
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.08);
+            transition: 0.35s ease;
+            position: relative;
+        }
+
+        .event-card:hover {
+            transform: translateY(-10px) scale(1.01);
+            box-shadow: 0 25px 60px rgba(0,0,0,0.12);
+        }
+
+        .event-card img {
+            width: 100%;
+            height: 210px;
+            object-fit: cover;
+        }
+
+        /* 🔥 Badge */
+        .badge {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: rgba(0,0,0,0.75);
+            color: white;
+            font-size: 11px;
+            padding: 6px 10px;
+            border-radius: 20px;
+            letter-spacing: 1px;
+        }
+
+        .event-content {
+            padding: 20px;
+        }
+
+        .event-content h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .event-meta {
+            font-size: 13px;
+            opacity: 0.55;
+            margin-bottom: 12px;
+        }
+
+        .event-content p {
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 18px;
+            opacity: 0.85;
+        }
+
+        .event-content button {
+            padding: 10px 20px;
+            border-radius: 22px;
+            border: 1px solid #111;
+            background: none;
+            cursor: pointer;
+            font-size: 13px;
+            transition: 0.3s ease;
+        }
+
+        .event-content button:hover {
+            background: #111;
+            color: white;
+        }
+
+        /* 🔥 Controls (Search & Filter) */
+        .controls {
+            max-width: 1100px;
+            margin: 10px auto 30px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+            padding: 0 20px;
+        }
+
+        .search-bar input {
+            padding: 11px 16px;
+            border-radius: 22px;
+            border: 1px solid #ccc;
+            width: 240px;
+            background: white;
+        }
+
+        .filters a {
+            padding: 8px 14px;
+            border-radius: 18px;
+            border: 1px solid #111;
+            text-decoration: none;
+            font-size: 13px;
+            margin-right: 8px;
+            color: #111;
+            transition: 0.3s ease;
+        }
+
+        .filters a:hover {
+            background: #111;
+            color: white;
+        }
+
+        footer {
+            text-align: center;
+            padding: 35px;
+            border-top: 1px solid rgba(0,0,0,0.08);
+            font-size: 13px;
+            opacity: 0.6;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <a href="{% url 'home' %}" style="text-decoration: none; color: inherit;"><h1>WELLNESS HUB</h1></a>
+    <nav>
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'events' %}">Events</a>
+        <a href="{% url 'workshops' %}">Workshops</a>
+        <a href="{% url 'programs' %}">Programs</a>
+        {% if user.is_authenticated %}
+            {% if user.profile.role == 'Organizer' %}
+                <a href="{% url 'organizer_dashboard' %}">Dashboard</a>
+            {% endif %}
+            <a href="{% url 'profile' %}">Profile</a>
+            <a href="{% url 'logout' %}">Logout</a>
+        {% else %}
+            <a href="{% url 'login' %}">Login</a>
+        {% endif %}
+    </nav>
+</header>
+
+<div class="page-title">
+    <h2>WELLNESS EVENTS</h2>
+    <p>Discover experiences that nourish your body & mind</p>
+</div>
+
+<div class="controls">
+    <div class="search-bar">
+        <form method="GET">
+            <input type="text" name="search" placeholder="Search events..." value="{{ search_query|default:'' }}">
+        </form>
+    </div>
+
+    <div class="filters">
+        <a href="{% url 'events' %}">All</a>
+        <a href="{% url 'events' %}?category=Yoga">Yoga</a>
+        <a href="{% url 'events' %}?category=Meditation">Meditation</a>
+        <a href="{% url 'events' %}?category=Fitness">Fitness</a>
+    </div>
+</div>
+
+<div class="events-container">
+    {% for event in events %}
+    <div class="event-card">
+        <span class="badge">{{ event.category|upper }}</span>
+        {% if event.image %}
+        <img src="{{ event.image.url }}" alt="{{ event.title }}">
+        {% elif "Yoga" in event.title or "Yoga" in event.category %}
+        <img src="https://images.unsplash.com/photo-1506126613408-eca07ce68773?q=80&w=600&auto=format&fit=crop" alt="Yoga">
+        {% elif "Meditation" in event.title or "Meditation" in event.category %}
+        <img src="https://images.unsplash.com/photo-1549576490-b0b4831ef60a?q=80&w=600&auto=format&fit=crop" alt="Meditation">
+        {% elif "Nutrition" in event.title or "Nutrition" in event.category %}
+        <img src="https://images.unsplash.com/photo-1490645935967-10de6ba17061?q=80&w=600&auto=format&fit=crop" alt="Nutrition">
+        {% elif "Breathwork" in event.title or "Breathwork" in event.category %}
+        <img src="https://images.unsplash.com/photo-1526401485004-46910ecc8e51?q=80&w=600&auto=format&fit=crop" alt="Breathwork">
+        {% elif "Sound Healing" in event.title or "Sound Healing" in event.category %}
+        <img src="https://images.unsplash.com/photo-1511379938547-c1f69419868d?q=80&w=600&auto=format&fit=crop" alt="Sound Healing">
+        {% elif "Fitness" in event.title or "Fitness" in event.category %}
+        <img src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?q=80&w=600&auto=format&fit=crop" alt="Fitness">
+        {% elif "Mental Wellness" in event.title or "Mental Wellness" in event.category %}
+        <img src="https://images.unsplash.com/photo-1506784365847-bbad939e9335?q=80&w=600&auto=format&fit=crop" alt="Mental Wellness">
+        {% else %}
+        <img src="https://loremflickr.com/600/400/{{ event.category|slugify }},health,nature/all?lock={{ event.id|add:20 }}" alt="{{ event.category }}">
+        {% endif %}
+        <div class="event-content">
+            <h3>{{ event.title }}</h3>
+            <div class="event-meta">📅 {{ event.date|date:"M d" }} • 🕒 {{ event.time|time:"g:i A" }} • 👤 {{ event.instructor }}</div>
+            <div class="event-meta">🎟 Seats Available: {{ event.seats_available }}</div>
+            <p>{{ event.description }}</p>
+            
+            <a href="{% url 'event_detail' event.id %}"><button>View Details</button></a>
+            
+        </div>
+    </div>
+    {% empty %}
+        <p>No events scheduled at the moment. Please check back later.</p>
+    {% endfor %}
+
+</div>
+
+<footer>
+    © 2026 Wellness Hub. All rights reserved.
+</footer>
+
+</body>
+</html>
+
+

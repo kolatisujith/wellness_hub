@@ -1,0 +1,308 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Workshops • Wellness Hub</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+
+        body {
+            font-family:'Inter', sans-serif;
+            background:#f4f1ea;
+            color:#111;
+            animation: fadeIn 0.6s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity:0; transform: translateY(10px); }
+            to { opacity:1; transform: translateY(0); }
+        }
+
+        header {
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            padding:18px 60px;
+            backdrop-filter: blur(12px);
+            background: rgba(244,241,234,0.75);
+            border-bottom:1px solid rgba(0,0,0,0.08);
+            position: sticky;
+            top:0;
+            z-index:1000;
+        }
+
+        header h1 {
+            font-family:'Playfair Display', serif;
+            font-size:22px;
+            letter-spacing:2px;
+        }
+
+        nav a {
+            margin-left:30px;
+            text-decoration:none;
+            color:#111;
+            font-size:14px;
+            position: relative;
+        }
+
+        nav a::after {
+            content:"";
+            position:absolute;
+            bottom:-6px;
+            left:0;
+            width:0;
+            height:1px;
+            background:#111;
+            transition:0.3s ease;
+        }
+
+        nav a:hover::after { width:100%; }
+
+        .hero {
+            height: 260px;
+            background: url('https://images.unsplash.com/photo-1522202176988-66273c2fd55f') center/cover no-repeat;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            position: relative;
+        }
+
+        .hero::after {
+            content:"";
+            position:absolute;
+            inset:0;
+            background: rgba(0,0,0,0.45);
+        }
+
+        .hero-text {
+            position: relative;
+            color:white;
+            text-align:center;
+        }
+
+        .hero-text h2 {
+            font-family:'Playfair Display', serif;
+            font-size:42px;
+            letter-spacing:3px;
+        }
+
+        .hero-text p {
+            margin-top:8px;
+            font-size:14px;
+            opacity:0.85;
+        }
+
+        .controls {
+            max-width:1100px;
+            margin: 30px auto;
+            display:flex;
+            justify-content:space-between;
+            flex-wrap:wrap;
+            gap:15px;
+        }
+
+        .search-bar input {
+            padding:11px 16px;
+            border-radius:22px;
+            border:1px solid #ccc;
+            width:240px;
+            background:white;
+        }
+
+        .filters a {
+            padding:8px 14px;
+            border-radius:18px;
+            border:1px solid #111;
+            text-decoration:none;
+            font-size:13px;
+            margin-right:8px;
+            color:#111;
+            transition:0.3s ease;
+        }
+
+        .filters a:hover {
+            background:#111;
+            color:white;
+        }
+
+        .workshops-container {
+            max-width:1200px;
+            margin:auto;
+            padding:10px 20px 80px;
+            display:grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px,1fr));
+            gap:30px;
+        }
+
+        .workshop-card {
+            background: rgba(255,255,255,0.75);
+            backdrop-filter: blur(10px);
+            border-radius:20px;
+            overflow:hidden;
+            box-shadow:0 18px 40px rgba(0,0,0,0.08);
+            transition:0.35s ease;
+            position: relative;
+        }
+
+        .workshop-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow:0 28px 65px rgba(0,0,0,0.12);
+        }
+
+        .workshop-card img {
+            width:100%;
+            height:210px;
+            object-fit:cover;
+        }
+
+        .badge {
+            position:absolute;
+            top:14px;
+            left:14px;
+            background: rgba(0,0,0,0.75);
+            color:white;
+            font-size:11px;
+            padding:6px 10px;
+            border-radius:20px;
+            letter-spacing:1px;
+        }
+
+        .workshop-content { padding:20px; }
+
+        .workshop-content h3 {
+            font-family:'Playfair Display', serif;
+            font-size:22px;
+        }
+
+        .meta {
+            font-size:13px;
+            opacity:0.55;
+            margin:8px 0;
+        }
+
+        .seats.low { color: crimson; }
+
+        button {
+            padding:10px 18px;
+            border-radius:22px;
+            border:1px solid #111;
+            background:none;
+            cursor:pointer;
+            transition:0.3s ease;
+            font-size:13px;
+            margin-top:10px;
+            margin-right:8px;
+        }
+
+        button:hover {
+            background:#111;
+            color:white;
+        }
+
+        footer {
+            text-align:center;
+            padding:30px;
+            border-top:1px solid rgba(0,0,0,0.08);
+            font-size:13px;
+            opacity:0.6;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <a href="{% url 'home' %}" style="text-decoration: none; color: inherit;"><h1>WELLNESS HUB</h1></a>
+    <nav>
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'events' %}">Events</a>
+        <a href="{% url 'workshops' %}">Workshops</a>
+        <a href="{% url 'programs' %}">Programs</a>
+        {% if user.is_authenticated %}
+            {% if user.profile.role == 'Organizer' %}
+                <a href="{% url 'organizer_dashboard' %}">Dashboard</a>
+            {% endif %}
+            <a href="{% url 'profile' %}">Profile</a>
+            <a href="{% url 'logout' %}">Logout</a>
+        {% else %}
+            <a href="{% url 'login' %}">Login</a>
+        {% endif %}
+    </nav>
+</header>
+
+<section class="hero">
+    <div class="hero-text">
+        <h2>TRANSFORMATIVE WORKSHOPS</h2>
+        <p>Learn, grow, and elevate your wellbeing</p>
+    </div>
+</section>
+
+<div class="controls">
+    <div class="search-bar">
+        <form method="GET">
+            <input type="text" name="search" placeholder="Search workshops..." value="{{ search_query|default:'' }}">
+        </form>
+    </div>
+
+    <div class="filters">
+        <a href="{% url 'workshops' %}">All</a>
+        <a href="{% url 'workshops' %}?category=Fitness">Fitness</a>
+        <a href="{% url 'workshops' %}?category=Mindfulness">Mindfulness</a>
+        <a href="{% url 'workshops' %}?category=Breathwork">Breathwork</a>
+        <a href="{% url 'workshops' %}?category=Posture">Posture</a>
+    </div>
+</div>
+
+<div class="workshops-container">
+    {% for workshop in workshops %}
+    <div class="workshop-card">
+        {% if workshop.image %}
+        <img src="{{ workshop.image.url }}" alt="{{ workshop.title }}">
+        {% elif "Functional Strength Training" in workshop.title %}
+        <img src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?q=80&w=600&auto=format&fit=crop" alt="Functional Strength Training">
+        {% elif "Mindfulness" in workshop.title %}
+        <img src="https://images.unsplash.com/photo-1528715471579-d1bcf0ba5e83?q=80&w=600&auto=format&fit=crop" alt="Mindfulness & Stress Relief">
+        {% elif "Breath Control" in workshop.title %}
+        <img src="https://images.unsplash.com/photo-1545205597-3d9d02c29597?q=80&w=600&auto=format&fit=crop" alt="Advanced Breath Control">
+        {% elif "Posture" in workshop.title %}
+        <img src="https://images.unsplash.com/photo-1552581234-26160f608093?q=80&w=600&auto=format&fit=crop" alt="Workplace Posture Mastery">
+        {% elif "Money Habits" in workshop.title %}
+        <img src="https://images.unsplash.com/photo-1554224155-6726b3ff858f?q=80&w=600&auto=format&fit=crop" alt="Stress-Free Money Habits">
+        {% elif "Communication" in workshop.title %}
+        <img src="https://images.unsplash.com/photo-1475721027785-f74eccf877e2?q=80&w=600&auto=format&fit=crop" alt="Fearless Communication">
+        {% elif "Hormone Balance" in workshop.title %}
+        <img src="https://www.holisticlifewithjamie.com/content/images/size/w1200/2025/10/a-modern-spiritual-art-illustration-rend_yxh2LPk5QBeWiTWHlhPGHg_pBE6nflWRY-vZuCaupMKNQ.png" alt="Hormone Balance & Energy">
+        {% else %}
+        <img src="https://loremflickr.com/600/400/{{ workshop.title|slugify }},wellness/all?lock={{ workshop.id|add:100 }}" alt="{{ workshop.title }}">
+        {% endif %}
+        <span class="badge">{{ workshop.category|upper }}</span>
+        <div class="workshop-content">
+            <h3>{{ workshop.title }}</h3>
+            <div class="meta">📅 {{ workshop.date|date:"M d" }} • 🕒 {{ workshop.time|time:"g:i A" }} • 👤 {{ workshop.instructor }}</div>
+            <p>{{ workshop.description }}</p>
+            <div class="meta {% if workshop.seats_available < 5 %}seats low{% endif %}">🎟 Seats Available: {{ workshop.seats_available }}</div>
+            <a href="{% url 'workshop_detail' workshop.id %}"><button>View Details</button></a>
+            {% if workshop.is_past %}
+                <button style="background: #ccc; cursor: not-allowed; border-color: #ccc; color: #666;" disabled>Passed</button>
+            {% else %}
+                <a href="{% url 'register_workshop' workshop.id %}"><button>Register</button></a>
+            {% endif %}
+        </div>
+    </div>
+    {% empty %}
+    <p>No workshops match your criteria. Please check back later or try a different search.</p>
+    {% endfor %}
+</div>
+
+<footer>
+    © 2026 Wellness Hub. All rights reserved.
+</footer>
+
+</body>
+</html>

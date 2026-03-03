@@ -1,0 +1,317 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Programs • Wellness Hub</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+
+        body {
+            font-family:'Inter', sans-serif;
+            background:#f4f1ea;
+            color:#111;
+            animation: fadeIn 0.6s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity:0; transform: translateY(10px); }
+            to { opacity:1; transform: translateY(0); }
+        }
+
+        header {
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            padding:18px 60px;
+            backdrop-filter: blur(12px);
+            background: rgba(244,241,234,0.75);
+            border-bottom:1px solid rgba(0,0,0,0.08);
+            position: sticky;
+            top:0;
+            z-index:1000;
+        }
+
+        header h1 {
+            font-family:'Playfair Display', serif;
+            font-size:22px;
+            letter-spacing:2px;
+        }
+
+        nav a {
+            margin-left:30px;
+            text-decoration:none;
+            color:#111;
+            font-size:14px;
+            position: relative;
+        }
+
+        nav a::after {
+            content:"";
+            position:absolute;
+            bottom:-6px;
+            left:0;
+            width:0;
+            height:1px;
+            background:#111;
+            transition:0.3s ease;
+        }
+
+        nav a:hover::after { width:100%; }
+
+        .hero {
+            height: 260px;
+            background: url('https://images.unsplash.com/photo-1500530855697-b586d89ba3ee') center/cover no-repeat;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            position: relative;
+        }
+
+        .hero::after {
+            content:"";
+            position:absolute;
+            inset:0;
+            background: rgba(0,0,0,0.45);
+        }
+
+        .hero-text {
+            position: relative;
+            color:white;
+            text-align:center;
+        }
+
+        .hero-text h2 {
+            font-family:'Playfair Display', serif;
+            font-size:42px;
+            letter-spacing:3px;
+        }
+
+        .hero-text p {
+            margin-top:10px;
+            font-size:14px;
+            opacity:0.85;
+        }
+
+        .page-title {
+            text-align:center;
+            padding:50px 20px 20px;
+        }
+
+        .page-title h2 {
+            font-family:'Playfair Display', serif;
+            font-size:46px;
+        }
+
+        .controls {
+            max-width:1100px;
+            margin: 10px auto 30px;
+            display:flex;
+            justify-content:space-between;
+            flex-wrap:wrap;
+            gap:15px;
+        }
+
+        .search-bar input {
+            padding:11px 16px;
+            border-radius:22px;
+            border:1px solid #ccc;
+            width:240px;
+            background:white;
+        }
+
+        .filters a {
+            padding:8px 14px;
+            border-radius:18px;
+            border:1px solid #111;
+            text-decoration:none;
+            font-size:13px;
+            margin-right:8px;
+            color:#111;
+            transition:0.3s ease;
+        }
+
+        .filters a:hover {
+            background:#111;
+            color:white;
+        }
+
+        .programs-container {
+            max-width:1200px;
+            margin:auto;
+            padding:10px 20px 80px;
+            display:grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px,1fr));
+            gap:30px;
+        }
+
+        .program-card {
+            background: rgba(255,255,255,0.75);
+            backdrop-filter: blur(10px);
+            border-radius:22px;
+            overflow:hidden;
+            box-shadow:0 18px 45px rgba(0,0,0,0.08);
+            transition:0.35s ease;
+            position: relative;
+        }
+
+        .program-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow:0 28px 70px rgba(0,0,0,0.12);
+        }
+
+        .program-card img {
+            width:100%;
+            height:210px;
+            object-fit:cover;
+        }
+
+        .badge {
+            position:absolute;
+            top:14px;
+            left:14px;
+            background: rgba(0,0,0,0.75);
+            color:white;
+            font-size:11px;
+            padding:6px 10px;
+            border-radius:20px;
+            letter-spacing:1px;
+        }
+
+        .program-content { padding:22px; }
+
+        .program-content h3 {
+            font-family:'Playfair Display', serif;
+            font-size:22px;
+        }
+
+        .meta {
+            font-size:13px;
+            opacity:0.55;
+            margin:6px 0;
+        }
+
+        button {
+            padding:10px 18px;
+            border-radius:24px;
+            border:1px solid #111;
+            background:none;
+            cursor:pointer;
+            transition:0.3s ease;
+            font-size:13px;
+            margin-top:12px;
+            margin-right:8px;
+        }
+
+        button:hover {
+            background:#111;
+            color:white;
+        }
+
+        footer {
+            text-align:center;
+            padding:30px;
+            border-top:1px solid rgba(0,0,0,0.08);
+            font-size:13px;
+            opacity:0.6;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <a href="{% url 'home' %}" style="text-decoration: none; color: inherit;"><h1>WELLNESS HUB</h1></a>
+    <nav>
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'events' %}">Events</a>
+        <a href="{% url 'workshops' %}">Workshops</a>
+        <a href="{% url 'programs' %}">Programs</a>
+        {% if user.is_authenticated %}
+            {% if user.profile.role == 'Organizer' %}
+                <a href="{% url 'organizer_dashboard' %}">Dashboard</a>
+            {% endif %}
+            <a href="{% url 'profile' %}">Profile</a>
+            <a href="{% url 'logout' %}">Logout</a>
+        {% else %}
+            <a href="{% url 'login' %}">Login</a>
+        {% endif %}
+    </nav>
+</header>
+
+<section class="hero">
+    <div class="hero-text">
+        <h2>LONG-TERM WELLNESS PROGRAMS</h2>
+        <p>Commit to growth. Transform your lifestyle.</p>
+    </div>
+</section>
+
+<div class="page-title">
+    <h2>PROGRAMS</h2>
+</div>
+
+<div class="controls">
+    <div class="search-bar">
+        <form method="GET">
+            <input type="text" name="search" placeholder="Search programs..." value="{{ search_query|default:'' }}">
+        </form>
+    </div>
+
+    <div class="filters">
+        <a href="{% url 'programs' %}">All</a>
+        <a href="{% url 'programs' %}?category=Lifestyle">Lifestyle</a>
+        <a href="{% url 'programs' %}?category=Performance">Performance</a>
+        <a href="{% url 'programs' %}?category=Balance">Balance</a>
+    </div>
+</div>
+
+<div class="programs-container">
+    {% for program in programs %}
+    <div class="program-card">
+        {% if program.image %}
+        <img src="{{ program.image.url }}" alt="{{ program.title }}">
+        {% elif "Digital Detox Reboot" in program.title %}
+        <img src="https://images.unsplash.com/photo-1492724441997-5dc865305da7?q=80&w=800&auto=format&fit=crop" alt="Digital Detox Reboot">
+        {% elif "Energy Optimization System" in program.title %}
+        <img src="https://images.unsplash.com/photo-1505751172876-fa1923c5c528?q=80&w=800&auto=format&fit=crop" alt="Energy Optimization System">
+        {% elif "Stress Resilience Blueprint" in program.title %}
+        <img src="https://images.unsplash.com/photo-1518611012118-696072aa579a?q=80&w=800&auto=format&fit=crop" alt="Stress Resilience Blueprint">
+        {% elif "Peak Productivity Reset" in program.title %}
+        <img src="https://images.unsplash.com/photo-1484480974693-6ca0a78fb36b?q=80&w=800&auto=format&fit=crop" alt="Peak Productivity Reset">
+        {% elif "Morning Ritual Mastery" in program.title %}
+        <img src="https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?q=80&w=800&auto=format&fit=crop" alt="Morning Ritual Mastery">
+        {% elif "Emotional Stability Program" in program.title %}
+        <img src="https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?q=80&w=800&auto=format&fit=crop" alt="Emotional Stability Program">
+        {% elif "Confidence Rebuild Journey" in program.title %}
+        <img src="https://images.unsplash.com/photo-1504609813442-a8924e83f76e?q=80&w=800&auto=format&fit=crop" alt="Confidence Rebuild Journey">
+        {% elif "Mind-Body Synchronization" in program.title %}
+        <img src="https://images.unsplash.com/photo-1506126613408-eca07ce68773?q=80&w=800&auto=format&fit=crop" alt="Mind-Body Synchronization">
+        {% else %}
+        <img src="https://loremflickr.com/600/400/{{ program.category|slugify }},wellness,mindfulness/all?lock={{ program.id|add:50 }}" alt="{{ program.category }}">
+        {% endif %}
+        <span class="badge">{{ program.category }}</span>
+        <div class="program-content">
+            <h3>{{ program.title }}</h3>
+            <div class="meta">⏳ Duration: {{ program.duration }}</div>
+            <div class="meta">👤 Mentor: {{ program.instructor }}</div>
+            <div class="meta">🎟 Seats: {{ program.seats_available }}</div>
+            <p>{{ program.description }}</p>
+            <a href="{% url 'program_detail' program.id %}"><button>View Details</button></a>
+            <a href="{% url 'register_program' program.id %}"><button>Enroll Now</button></a>
+        </div>
+    </div>
+    {% empty %}
+    <p>No programs match your criteria. Please check back later or try a different search.</p>
+    {% endfor %}
+</div>
+
+<footer>
+    © 2026 Wellness Hub. All rights reserved.
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,259 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Wellness Dashboard • {{ user.username }}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background: url('https://images.unsplash.com/photo-1470770841072-f978cf4d019e?q=80&w=2000&auto=format&fit=crop') center/cover no-repeat fixed;
+            color: #1a1a1a; 
+            line-height: 1.6; 
+            position: relative; /* Establish positioning context */
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: inherit; /* Inherit background from body */
+            filter: blur(8px); /* Apply blur */
+            z-index: -1; /* Place behind content */
+            transform: scale(1.05); /* Counter the blur's edge effect */
+        }
+        .content-wrapper { /* Add a wrapper for main content */
+            position: relative;
+            z-index: 1; /* Ensure content is above blurred background */
+            background-color: rgba(244, 241, 234, 0.6); /* Semi-transparent overlay for readability */
+            min-height: 100vh; /* Ensure wrapper covers full height */
+        }
+        
+        /* 🔥 Glass Header */
+        header { 
+            display: flex; justify-content: space-between; align-items: center; 
+            padding: 18px 60px; backdrop-filter: blur(20px); 
+            background: rgba(255, 255, 255, 0.7); border-bottom: 1px solid rgba(255,255,255,0.3); 
+            position: sticky; top: 0; z-index: 1000; 
+        }
+        header h1 { font-size: 20px; letter-spacing: 2px; font-family: 'Playfair Display', serif; font-weight: 700; }
+        nav a { margin-left: 25px; text-decoration: none; color: #111; font-size: 13px; font-weight: 600; transition: 0.3s; }
+        nav a:hover { color: #8a7b6a; }
+
+        .container { max-width: 1100px; margin: 50px auto; padding: 0 30px; }
+
+        /* 🔥 Profile Header Card - Glassmorphism */
+        .profile-header {
+            background: rgba(255, 255, 255, 0.75); backdrop-filter: blur(15px);
+            border-radius: 30px; padding: 40px; 
+            display: flex; align-items: center; justify-content: space-between;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.1); margin-bottom: 40px;
+            position: relative; overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.4);
+        }
+        .user-info { display: flex; align-items: center; gap: 25px; }
+        .avatar { 
+            width: 90px; height: 90px; background: #111; color: white; 
+            border-radius: 50%; display: flex; align-items: center; justify-content: center; 
+            font-size: 36px; font-family: 'Playfair Display', serif; font-weight: 700;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        .user-details h2 { font-family: 'Playfair Display', serif; font-size: 32px; margin-bottom: 4px; }
+        .user-details p { font-size: 14px; color: #444; font-weight: 500; }
+        .role-badge { 
+            display: inline-block; padding: 4px 12px; background: #111; color: white;
+            border-radius: 20px; font-size: 11px; font-weight: 600; text-transform: uppercase; margin-top: 8px;
+        }
+
+        /* 🔥 Stats Bar */
+        .stats-bar {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 50px;
+        }
+        .stat-card {
+            background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(10px);
+            padding: 25px; border-radius: 22px; text-align: center;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.05); transition: 0.3s;
+            border: 1px solid rgba(255,255,255,0.5);
+        }
+        .stat-card:hover { transform: translateY(-5px); background: rgba(255,255,255,0.95); }
+        .stat-card h4 { font-size: 11px; font-weight: 700; text-transform: uppercase; color: #666; letter-spacing: 1px; margin-bottom: 10px; }
+        .stat-card .value { font-family: 'Playfair Display', serif; font-size: 30px; font-weight: 700; color: #111; }
+
+        /* 🔥 Sections */
+        .section-header h3 { font-family: 'Playfair Display', serif; font-size: 26px; color: #111; text-shadow: 0 2px 4px rgba(255,255,255,0.5); }
+        .grid-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 25px; }
+
+        /* 🔥 Item Card - Glassmorphism */
+        .item-card {
+            background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(12px);
+            border-radius: 24px; padding: 25px; 
+            transition: 0.4s cubic-bezier(0.165, 0.84, 0.44, 1); 
+            border: 1px solid rgba(255,255,255,0.5);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+        }
+        .item-card:hover { box-shadow: 0 20px 60px rgba(0,0,0,0.15); transform: translateY(-8px); background: rgba(255,255,255,0.95); }
+        .item-card .type-label { font-size: 10px; font-weight: 800; text-transform: uppercase; color: #8a7b6a; margin-bottom: 12px; display: block; }
+        .item-card h4 { font-family: 'Playfair Display', serif; font-size: 20px; margin-bottom: 15px; font-weight: 700; }
+        .item-meta { font-size: 13px; color: #444; font-weight: 500; display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+        
+        .view-link { 
+            display: inline-block; padding: 12px 20px; background: #111; color: white; 
+            text-decoration: none; font-size: 12px; font-weight: 600; border-radius: 20px; transition: 0.3s; text-align: center; width: 100%;
+        }
+        .view-link:hover { background: #333; letter-spacing: 0.5px; }
+
+        .empty-state { 
+            padding: 40px; text-align: center; 
+            background: rgba(255, 255, 255, 0.4); backdrop-filter: blur(5px);
+            border-radius: 24px; border: 2px dashed rgba(255,255,255,0.8); grid-column: 1 / -1; 
+        }
+        .empty-state p { color: #111; font-weight: 500; font-size: 14px; }
+
+        footer { text-align: center; padding: 80px 60px 40px; font-size: 12px; font-weight: 600; color: #111; letter-spacing: 0.5px; }
+
+        @media (max-width: 768px) {
+            header { padding: 15px 25px; flex-direction: column; gap: 15px; }
+            .stats-bar { grid-template-columns: repeat(2, 1fr); }
+            .profile-header { flex-direction: column; text-align: center; gap: 20px; }
+            .user-info { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="content-wrapper">
+    <header>
+        <a href="{% url 'home' %}" style="text-decoration: none; color: inherit;"><h1>WELLNESS HUB</h1></a>
+        <nav>
+            <a href="{% url 'home' %}">Home</a>
+            <a href="{% url 'events' %}">Events</a>
+            <a href="{% url 'workshops' %}">Workshops</a>
+            <a href="{% url 'programs' %}">Programs</a>
+            {% if user.profile.role == 'Organizer' %}
+                <a href="{% url 'organizer_dashboard' %}">Dashboard</a>
+            {% endif %}
+            <a href="{% url 'logout' %}" style="color: #c0392b;" onclick="return confirm('Are you sure you want to log out?');">Logout</a>
+        </nav>
+    </header>
+
+    <div class="container">
+        <!-- 🔥 Profile Header -->
+        <div class="profile-header">
+            <div class="user-info">
+                <div class="avatar">{{ user.username.0|upper }}</div>
+                <div class="user-details">
+                    <h2>{{ user.username }}</h2>
+                    <p>{{ user.email }}</p>
+                    <span class="role-badge">{{ user.profile.role }}</span>
+                </div>
+            </div>
+            <div class="actions">
+                <!-- Could add Edit Profile here later -->
+            </div>
+        </div>
+
+        <!-- 🔥 Stats Bar -->
+        <div class="stats-bar">
+            <div class="stat-card">
+                <h4>Total Sessions</h4>
+                <div class="value">{{ total_registrations }}</div>
+            </div>
+            <div class="stat-card">
+                <h4>Events Joined</h4>
+                <div class="value">{{ event_count }}</div>
+            </div>
+            <div class="stat-card">
+                <h4>Workshops</h4>
+                <div class="value">{{ workshop_count }}</div>
+            </div>
+            <div class="stat-card">
+                <h4>Programs</h4>
+                <div class="value">{{ program_count }}</div>
+            </div>
+        </div>
+
+        <!-- 🔥 Events Section -->
+        <div class="grid-section">
+            <div class="section-header">
+                <h3>Registered Events</h3>
+            </div>
+            <div class="grid-container">
+                {% for reg in event_regs %}
+                <div class="item-card">
+                    <span class="type-label">{{ reg.event.category }}</span>
+                    <h4>{{ reg.event.title }}</h4>
+                    <div class="item-meta">
+                        <span>📅 {{ reg.event.date|date:"F d, Y" }}</span>
+                        <span>🕒 {{ reg.event.time|time:"g:i A" }}</span>
+                    </div>
+                    <a href="{% url 'event_detail' reg.event.id %}" class="view-link">View Event Details</a>
+                </div>
+                {% empty %}
+                <div class="empty-state">
+                    <p>No upcoming events registered. Explore our gallery to find your next session.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- 🔥 Workshops Section -->
+        <div class="grid-section">
+            <div class="section-header">
+                <h3>Enrolled Workshops</h3>
+            </div>
+            <div class="grid-container">
+                {% for reg in workshop_regs %}
+                <div class="item-card">
+                    <span class="type-label">{{ reg.workshop.category }}</span>
+                    <h4>{{ reg.workshop.title }}</h4>
+                    <div class="item-meta">
+                        <span>📅 {{ reg.workshop.date|date:"F d, Y" }}</span>
+                        <span>🕒 {{ reg.workshop.time|time:"g:i A" }}</span>
+                    </div>
+                    <a href="{% url 'workshop_detail' reg.workshop.id %}" class="view-link">View Workshop Details</a>
+                </div>
+                {% empty %}
+                <div class="empty-state">
+                    <p>No workshops joined yet. Dive into expert-led intensive sessions.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- 🔥 Programs Section -->
+        <div class="grid-section">
+            <div class="section-header">
+                <h3>Active Programs</h3>
+            </div>
+            <div class="grid-container">
+                {% for reg in program_regs %}
+                <div class="item-card" style="border-left: 4px solid #111;">
+                    <span class="type-label">{{ reg.program.category }}</span>
+                    <h4>{{ reg.program.title }}</h4>
+                    <div class="item-meta">
+                        <span>⏱ {{ reg.program.duration }} Journey</span>
+                        <span>👤 Guided by {{ reg.program.instructor.first_name|default:reg.program.instructor.username }}</span>
+                    </div>
+                    <a href="{% url 'program_detail' reg.program.id %}" class="view-link">Resume Program</a>
+                </div>
+                {% empty %}
+                <div class="empty-state">
+                    <p>No long-term programs active. Start a transformative journey today.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+    </div>
+
+    <footer>© 2026 Wellness Hub. Curated for your wellbeing.</footer>
+</div>
+
+</body>
+
+</html>

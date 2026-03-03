@@ -1,0 +1,99 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ program.title }} • Wellness Hub</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background-color: #f4f1ea; color: #111; }
+        header { display: flex; justify-content: space-between; align-items: center; padding: 18px 60px; backdrop-filter: blur(10px); background: rgba(244, 241, 234, 0.7); border-bottom: 1px solid rgba(0,0,0,0.08); position: sticky; top: 0; z-index: 1000; }
+        header h1 { font-size: 22px; letter-spacing: 2px; font-family: 'Playfair Display', serif; }
+        nav a { margin-left: 30px; text-decoration: none; color: #111; font-size: 14px; }
+        .detail-container { max-width: 1000px; margin: 60px auto; padding: 0 20px; }
+        .detail-card { background: white; border-radius: 26px; overflow: hidden; box-shadow: 0 30px 60px rgba(0,0,0,0.1); }
+        .detail-image { width: 100%; height: 500px; object-fit: cover; }
+        .detail-content { padding: 40px; }
+        .badge { display: inline-block; background: #111; color: white; padding: 6px 14px; border-radius: 20px; font-size: 12px; margin-bottom: 20px; }
+        h2 { font-family: 'Playfair Display', serif; font-size: 42px; margin-bottom: 20px; }
+        .meta { display: flex; gap: 30px; margin-bottom: 30px; font-size: 15px; opacity: 0.6; }
+        .description { font-size: 16px; line-height: 1.8; margin-bottom: 40px; opacity: 0.8; }
+        .register-btn { padding: 15px 40px; border-radius: 30px; border: none; background: #111; color: white; cursor: pointer; font-size: 16px; transition: 0.3s ease; }
+        .register-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0,0,0,0.15); }
+        footer { text-align: center; padding: 40px; font-size: 13px; opacity: 0.6; }
+        .message-container { position: fixed; top: 100px; right: 20px; z-index: 2000; }
+        .alert { background: white; padding: 15px 25px; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); margin-bottom: 10px; border-left: 5px solid #ccc; }
+        .alert-success { border-left-color: #4CAF50; }
+        .alert-warning { border-left-color: #FF9800; }
+        .alert-error { border-left-color: #f44336; }
+    </style>
+</head>
+<body>
+{% if messages %}
+    <div class="message-container">
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+<header>
+    <a href="{% url 'home' %}" style="text-decoration: none; color: inherit;"><h1>WELLNESS HUB</h1></a>
+    <nav>
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'events' %}">Events</a>
+        <a href="{% url 'workshops' %}">Workshops</a>
+        <a href="{% url 'programs' %}">Programs</a>
+        {% if user.is_authenticated %}
+            {% if user.profile.role == 'Organizer' %}
+                <a href="{% url 'organizer_dashboard' %}">Dashboard</a>
+            {% endif %}
+            <a href="{% url 'profile' %}">Profile</a>
+            <a href="{% url 'logout' %}">Logout</a>
+        {% else %}
+            <a href="{% url 'login' %}">Login</a>
+        {% endif %}
+    </nav>
+</header>
+<div class="detail-container">
+    <div class="detail-card">
+        {% if program.image %}
+        <img src="{{ program.image.url }}" class="detail-image" alt="{{ program.title }}">
+        {% elif "Digital Detox Reboot" in program.title %}
+        <img src="https://images.unsplash.com/photo-1492724441997-5dc865305da7?q=80&w=1200&auto=format&fit=crop" class="detail-image" alt="Digital Detox Reboot">
+        {% elif "Energy Optimization System" in program.title %}
+        <img src="https://images.unsplash.com/photo-1505751172876-fa1923c5c528?q=80&w=1200&auto=format&fit=crop" class="detail-image" alt="Energy Optimization System">
+        {% elif "Stress Resilience Blueprint" in program.title %}
+        <img src="https://images.unsplash.com/photo-1518611012118-696072aa579a?q=80&w=1200&auto=format&fit=crop" class="detail-image" alt="Stress Resilience Blueprint">
+        {% elif "Peak Productivity Reset" in program.title %}
+        <img src="https://images.unsplash.com/photo-1484480974693-6ca0a78fb36b?q=80&w=1200&auto=format&fit=crop" class="detail-image" alt="Peak Productivity Reset">
+        {% elif "Morning Ritual Mastery" in program.title %}
+        <img src="https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?q=80&w=1200&auto=format&fit=crop" class="detail-image" alt="Morning Ritual Mastery">
+        {% elif "Emotional Stability Program" in program.title %}
+        <img src="https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?q=80&w=1200&auto=format&fit=crop" class="detail-image" alt="Emotional Stability Program">
+        {% elif "Confidence Rebuild Journey" in program.title %}
+        <img src="https://images.unsplash.com/photo-1504609813442-a8924e83f76e?q=80&w=1200&auto=format&fit=crop" class="detail-image" alt="Confidence Rebuild Journey">
+        {% elif "Mind-Body Synchronization" in program.title %}
+        <img src="https://images.unsplash.com/photo-1506126613408-eca07ce68773?q=80&w=1200&auto=format&fit=crop" class="detail-image" alt="Mind-Body Synchronization">
+        {% else %}
+        <img src="https://loremflickr.com/1000/600/wellness,meditation/all?lock={{ program.id|add:10 }}" class="detail-image">
+        {% endif %}
+        <div class="detail-content">
+            <span class="badge">{{ program.category|upper }}</span>
+            <h2>{{ program.title }}</h2>
+            <div class="meta">
+                <span>⏱ Duration: {{ program.duration }}</span>
+                <span>👤 Instructor: {{ program.instructor }}</span>
+                <span>🪑 Seats Available: {{ program.seats_available }}</span>
+            </div>
+            <div class="description">{{ program.description }}</div>
+            <a href="{% url 'register_program' program.id %}"><button class="register-btn">Join Program</button></a>
+        </div>
+    </div>
+</div>
+<footer>© 2026 Wellness Hub. All rights reserved.</footer>
+</body>
+</html>

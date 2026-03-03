@@ -1,0 +1,102 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ workshop.title }} • Wellness Hub</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background-color: #f4f1ea; color: #111; }
+        header { display: flex; justify-content: space-between; align-items: center; padding: 18px 60px; backdrop-filter: blur(10px); background: rgba(244, 241, 234, 0.7); border-bottom: 1px solid rgba(0,0,0,0.08); position: sticky; top: 0; z-index: 1000; }
+        header h1 { font-size: 22px; letter-spacing: 2px; font-family: 'Playfair Display', serif; }
+        nav a { margin-left: 30px; text-decoration: none; color: #111; font-size: 14px; }
+        .detail-container { max-width: 1000px; margin: 60px auto; padding: 0 20px; }
+        .detail-card { background: white; border-radius: 26px; overflow: hidden; box-shadow: 0 30px 60px rgba(0,0,0,0.1); }
+        .detail-image { width: 100%; height: 500px; object-fit: cover; }
+        .detail-content { padding: 40px; }
+        .badge { display: inline-block; background: #111; color: white; padding: 6px 14px; border-radius: 20px; font-size: 12px; margin-bottom: 20px; }
+        h2 { font-family: 'Playfair Display', serif; font-size: 42px; margin-bottom: 20px; }
+        .meta { display: flex; gap: 30px; margin-bottom: 30px; font-size: 15px; opacity: 0.6; }
+        .description { font-size: 16px; line-height: 1.8; margin-bottom: 40px; opacity: 0.8; }
+        .register-btn { padding: 15px 40px; border-radius: 30px; border: none; background: #111; color: white; cursor: pointer; font-size: 16px; transition: 0.3s ease; }
+        .register-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0,0,0,0.15); }
+        footer { text-align: center; padding: 40px; font-size: 13px; opacity: 0.6; }
+        .message-container { position: fixed; top: 100px; right: 20px; z-index: 2000; }
+        .alert { background: white; padding: 15px 25px; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); margin-bottom: 10px; border-left: 5px solid #ccc; }
+        .alert-success { border-left-color: #4CAF50; }
+        .alert-warning { border-left-color: #FF9800; }
+        .alert-error { border-left-color: #f44336; }
+    </style>
+</head>
+<body>
+{% if messages %}
+    <div class="message-container">
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+<header>
+    <a href="{% url 'home' %}" style="text-decoration: none; color: inherit;"><h1>WELLNESS HUB</h1></a>
+    <nav>
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'events' %}">Events</a>
+        <a href="{% url 'workshops' %}">Workshops</a>
+        <a href="{% url 'programs' %}">Programs</a>
+        {% if user.is_authenticated %}
+            {% if user.profile.role == 'Organizer' %}
+                <a href="{% url 'organizer_dashboard' %}">Dashboard</a>
+            {% endif %}
+            <a href="{% url 'profile' %}">Profile</a>
+            <a href="{% url 'logout' %}">Logout</a>
+        {% else %}
+            <a href="{% url 'login' %}">Login</a>
+        {% endif %}
+    </nav>
+</header>
+<div class="detail-container">
+    <div class="detail-card">
+        {% if workshop.image %}
+        <img src="{{ workshop.image.url }}" class="detail-image" alt="{{ workshop.title }}">
+        {% elif "Functional Strength Training" in workshop.title %}
+        <img src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?q=80&w=1000&auto=format&fit=crop" class="detail-image" alt="Functional Strength Training">
+        {% elif "Mindfulness" in workshop.title %}
+        <img src="https://images.unsplash.com/photo-1528715471579-d1bcf0ba5e83?q=80&w=1000&auto=format&fit=crop" class="detail-image" alt="Mindfulness & Stress Relief">
+        {% elif "Breath Control" in workshop.title %}
+        <img src="https://images.unsplash.com/photo-1545205597-3d9d02c29597?q=80&w=1000&auto=format&fit=crop" class="detail-image" alt="Advanced Breath Control">
+        {% elif "Posture" in workshop.title %}
+        <img src="https://images.unsplash.com/photo-1552581234-26160f608093?q=80&w=1000&auto=format&fit=crop" class="detail-image" alt="Workplace Posture Mastery">
+        {% elif "Money Habits" in workshop.title %}
+        <img src="https://images.unsplash.com/photo-1554224155-6726b3ff858f?q=80&w=1000&auto=format&fit=crop" class="detail-image" alt="Stress-Free Money Habits">
+        {% elif "Communication" in workshop.title %}
+        <img src="https://images.unsplash.com/photo-1475721027785-f74eccf877e2?q=80&w=1000&auto=format&fit=crop" class="detail-image" alt="Fearless Communication">
+        {% elif "Hormone Balance" in workshop.title %}
+        <img src="https://www.holisticlifewithjamie.com/content/images/size/w1200/2025/10/a-modern-spiritual-art-illustration-rend_yxh2LPk5QBeWiTWHlhPGHg_pBE6nflWRY-vZuCaupMKNQ.png" class="detail-image" alt="Hormone Balance & Energy">
+        {% else %}
+        <img src="https://loremflickr.com/1000/600/{{ workshop.title|slugify }},wellness/all?lock={{ workshop.id|add:100 }}" class="detail-image" alt="{{ workshop.title }}">
+        {% endif %}
+        <div class="detail-content">
+            <span class="badge">{{ workshop.category|upper }}</span>
+            <h2>{{ workshop.title }}</h2>
+            <div class="meta">
+                <span>📅 {{ workshop.date|date:"F d, Y" }}</span>
+                <span>🕒 {{ workshop.time|time:"g:i A" }}</span>
+                <span>👤 Instructor: {{ workshop.instructor }}</span>
+                <span>🪑 Seats: {{ workshop.seats_available }}/{{ workshop.capacity }}</span>
+            </div>
+            <div class="description">{{ workshop.description }}</div>
+            {% if workshop.is_past %}
+                <button class="register-btn" style="background: #999; cursor: not-allowed;" disabled>Workshop Passed</button>
+            {% else %}
+                <a href="{% url 'register_workshop' workshop.id %}"><button class="register-btn">Enroll Now</button></a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+<footer>© 2026 Wellness Hub. All rights reserved.</footer>
+</body>
+</html>

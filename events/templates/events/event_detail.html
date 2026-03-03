@@ -1,0 +1,102 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ event.title }} • Wellness Hub</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background-color: #f4f1ea; color: #111; }
+        header { display: flex; justify-content: space-between; align-items: center; padding: 18px 60px; backdrop-filter: blur(10px); background: rgba(244, 241, 234, 0.7); border-bottom: 1px solid rgba(0,0,0,0.08); position: sticky; top: 0; z-index: 1000; }
+        header h1 { font-size: 22px; letter-spacing: 2px; font-family: 'Playfair Display', serif; }
+        nav a { margin-left: 30px; text-decoration: none; color: #111; font-size: 14px; }
+        .detail-container { max-width: 1000px; margin: 60px auto; padding: 0 20px; }
+        .detail-card { background: white; border-radius: 26px; overflow: hidden; box-shadow: 0 30px 60px rgba(0,0,0,0.1); }
+        .detail-image { width: 100%; height: 500px; object-fit: cover; }
+        .detail-content { padding: 40px; }
+        .badge { display: inline-block; background: #111; color: white; padding: 6px 14px; border-radius: 20px; font-size: 12px; margin-bottom: 20px; }
+        h2 { font-family: 'Playfair Display', serif; font-size: 42px; margin-bottom: 20px; }
+        .meta { display: flex; gap: 30px; margin-bottom: 30px; font-size: 15px; opacity: 0.6; }
+        .description { font-size: 16px; line-height: 1.8; margin-bottom: 40px; opacity: 0.8; }
+        .register-btn { padding: 15px 40px; border-radius: 30px; border: none; background: #111; color: white; cursor: pointer; font-size: 16px; transition: 0.3s ease; }
+        .register-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0,0,0,0.15); }
+        footer { text-align: center; padding: 40px; font-size: 13px; opacity: 0.6; }
+        .message-container { position: fixed; top: 100px; right: 20px; z-index: 2000; }
+        .alert { background: white; padding: 15px 25px; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); margin-bottom: 10px; border-left: 5px solid #ccc; }
+        .alert-success { border-left-color: #4CAF50; }
+        .alert-warning { border-left-color: #FF9800; }
+        .alert-error { border-left-color: #f44336; }
+    </style>
+</head>
+<body>
+{% if messages %}
+    <div class="message-container">
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+<header>
+    <a href="{% url 'home' %}" style="text-decoration: none; color: inherit;"><h1>WELLNESS HUB</h1></a>
+    <nav>
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'events' %}">Events</a>
+        <a href="{% url 'workshops' %}">Workshops</a>
+        <a href="{% url 'programs' %}">Programs</a>
+        {% if user.is_authenticated %}
+            {% if user.profile.role == 'Organizer' %}
+                <a href="{% url 'organizer_dashboard' %}">Dashboard</a>
+            {% endif %}
+            <a href="{% url 'profile' %}">Profile</a>
+            <a href="{% url 'logout' %}">Logout</a>
+        {% else %}
+            <a href="{% url 'login' %}">Login</a>
+        {% endif %}
+    </nav>
+</header>
+<div class="detail-container">
+    <div class="detail-card">
+        {% if event.image %}
+        <img src="{{ event.image.url }}" class="detail-image" alt="{{ event.title }}">
+        {% elif "Yoga" in event.title or "Yoga" in event.category %}
+        <img src="https://images.unsplash.com/photo-1506126613408-eca07ce68773?q=80&w=1000&auto=format&fit=crop" class="detail-image" alt="Yoga">
+        {% elif "Meditation" in event.title or "Meditation" in event.category %}
+        <img src="https://images.unsplash.com/photo-1549576490-b0b4831ef60a?q=80&w=1000&auto=format&fit=crop" class="detail-image" alt="Meditation">
+        {% elif "Nutrition" in event.title or "Nutrition" in event.category %}
+        <img src="https://images.unsplash.com/photo-1490645935967-10de6ba17061?q=80&w=1000&auto=format&fit=crop" class="detail-image" alt="Nutrition">
+        {% elif "Breathwork" in event.title or "Breathwork" in event.category %}
+        <img src="https://images.unsplash.com/photo-1526401485004-46910ecc8e51?q=80&w=1000&auto=format&fit=crop" class="detail-image" alt="Breathwork">
+        {% elif "Sound Healing" in event.title or "Sound Healing" in event.category %}
+        <img src="https://images.unsplash.com/photo-1511379938547-c1f69419868d?q=80&w=1000&auto=format&fit=crop" class="detail-image" alt="Sound Healing">
+        {% elif "Fitness" in event.title or "Fitness" in event.category %}
+        <img src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?q=80&w=1000&auto=format&fit=crop" class="detail-image" alt="Fitness">
+        {% elif "Mental Wellness" in event.title or "Mental Wellness" in event.category %}
+        <img src="https://images.unsplash.com/photo-1506784365847-bbad939e9335?q=80&w=1000&auto=format&fit=crop" class="detail-image" alt="Mental Wellness">
+        {% else %}
+        <img src="https://loremflickr.com/1000/600/{{ event.category|slugify }},health,nature/all?lock={{ event.id|add:20 }}" class="detail-image" alt="{{ event.category }}">
+        {% endif %}
+        <div class="detail-content">
+            <span class="badge">{{ event.category|upper }}</span>
+            <h2>{{ event.title }}</h2>
+            <div class="meta">
+                <span>📅 {{ event.date|date:"F d, Y" }}</span>
+                <span>🕒 {{ event.time|time:"g:i A" }}</span>
+                <span>👤 Instructor: {{ event.instructor }}</span>
+                <span>🪑 Seats: {{ event.seats_available }} / {{ event.capacity }}</span>
+            </div>
+            <div class="description">{{ event.description }}</div>
+            {% if event.is_past %}
+                <button class="register-btn" style="background: #999; cursor: not-allowed;" disabled>Event Passed</button>
+            {% else %}
+                <a href="{% url 'register_event' event.id %}"><button class="register-btn">Register Now</button></a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+<footer>© 2026 Wellness Hub. All rights reserved.</footer>
+</body>
+</html>

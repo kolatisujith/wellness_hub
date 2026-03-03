@@ -1,0 +1,142 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login • Wellness Hub</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #1a1a2e;
+            color: #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background-image: radial-gradient(circle at top right, rgba(102, 126, 234, 0.3), transparent 40%),
+                              radial-gradient(circle at bottom left, rgba(118, 75, 162, 0.3), transparent 50%);
+        }
+        .auth-form-wrapper {
+            width: 100%;
+            max-width: 420px;
+            padding: 50px;
+            background: rgba(23, 23, 43, 0.5);
+            backdrop-filter: blur(15px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+            animation: fadeIn 0.8s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        h1 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #ffffff;
+            text-align: center;
+        }
+        .subtitle {
+            font-size: 15px;
+            color: #a0a0c0;
+            margin-bottom: 40px;
+            text-align: center;
+        }
+        .form-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #c0c0e0;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 14px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.05);
+            color: #ffffff;
+            font-size: 15px;
+            transition: all 0.3s;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: #7e57c2;
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 15px rgba(126, 87, 194, 0.3);
+        }
+        .auth-btn {
+            width: 100%;
+            padding: 15px;
+            border-radius: 8px;
+            border: none;
+            background: linear-gradient(90deg, #7e57c2, #667eea);
+            color: white;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 5px 15px rgba(126, 87, 194, 0.3);
+        }
+        .auth-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(126, 87, 194, 0.5);
+        }
+        .extra-links {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 14px;
+        }
+        .extra-links a {
+            color: #7e57c2;
+            font-weight: 600;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        .extra-links a:hover { color: #667eea; }
+        .messages { margin-bottom: 20px; }
+        .alert-error {
+            color: #ffcdd2;
+            background-color: rgba(239, 83, 80, 0.2);
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid rgba(239, 83, 80, 0.5);
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-form-wrapper">
+        <h1>Welcome Back</h1>
+        <p class="subtitle">Enter your credentials to access your account.</p>
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <div class="alert alert-error">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        <form method="POST">
+            {% csrf_token %}
+            {% for field in form %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field.as_widget }}
+                </div>
+            {% endfor %}
+            <button type="submit" class="auth-btn">Sign In</button>
+        </form>
+        <div class="extra-links">
+            <p>Don't have an account? <a href="{% url 'register' %}">Sign Up</a></p>
+        </div>
+    </div>
+</body>
+</html>

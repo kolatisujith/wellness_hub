@@ -18,11 +18,13 @@ class Profile(models.Model):
         return self.user.username
 
 @receiver(post_save, sender=User)
-def create_user_profile(sender, instance, created, **kwargs):
+def create_or_update_user_profile(sender, instance, created, **kwargs):
     if created:
         role = 'Organizer' if instance.is_superuser else 'Participant'
-        Profile.objects.create(user=instance, role=role)
-
-@receiver(post_save, sender=User)
-def save_user_profile(sender, instance, **kwargs):
-    instance.profile.save()
+        Profile.objects.get_or_create(user=instance, defaults={'role': role})
+    else:
+        if hasattr(instance, 'profile'):
+            instance.profile.save()
+        else:
+            role = 'Organizer' if instance.is_superuser else 'Participant'
+            Profile.objects.create(user=instance, role=role)

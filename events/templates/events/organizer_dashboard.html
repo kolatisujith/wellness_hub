@@ -47,12 +47,7 @@
 
     <!-- Events Section -->
     <div class="section">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-            <h3 style="border-bottom: none; margin-bottom: 0; padding-bottom: 0;">My Events</h3>
-            <a href="{% url 'create_event' %}" style="text-decoration: none;">
-                <button style="padding: 10px 20px; background: #111; color: white; border-radius: 20px; border: none; cursor: pointer; font-size: 13px;">+ Create New Event</button>
-            </a>
-        </div>
+        <h3 style="border-bottom: none; margin-bottom: 20px; padding-bottom: 0;">My Events</h3>
         {% if events %}
             <table>
                 <thead>
@@ -61,7 +56,6 @@
                         <th>Date</th>
                         <th>Seats</th>
                         <th>Participants</th>
-                        <th>Actions</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -77,13 +71,6 @@
                                 {% endif %}
                             {% endfor %}
                         </td>
-                        <td>
-                            <a href="{% url 'edit_event' event.id %}" style="text-decoration: none; color: #3498db; margin-right: 10px;">Edit</a>
-                            <form action="{% url 'delete_event' event.id %}" method="post" style="display: inline;" onsubmit="return confirm('Are you sure?');">
-                                {% csrf_token %}
-                                <button type="submit" style="background: none; border: none; color: #e74c3c; cursor: pointer;">Delete</button>
-                            </form>
-                        </td>
                     </tr>
                     {% endfor %}
                 </tbody>
@@ -95,12 +82,7 @@
 
     <!-- Workshops Section -->
     <div class="section">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-            <h3 style="border-bottom: none; margin-bottom: 0; padding-bottom: 0;">My Workshops</h3>
-            <a href="{% url 'create_workshop' %}" style="text-decoration: none;">
-                <button style="padding: 10px 20px; background: #111; color: white; border-radius: 20px; border: none; cursor: pointer; font-size: 13px;">+ Create New Workshop</button>
-            </a>
-        </div>
+        <h3 style="border-bottom: none; margin-bottom: 20px; padding-bottom: 0;">My Workshops</h3>
         {% if workshops %}
             <table>
                 <thead>
@@ -109,7 +91,6 @@
                         <th>Date</th>
                         <th>Seats</th>
                         <th>Participants</th>
-                        <th>Actions</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -125,13 +106,6 @@
                                 {% endif %}
                             {% endfor %}
                         </td>
-                        <td>
-                            <a href="{% url 'edit_workshop' workshop.id %}" style="text-decoration: none; color: #3498db; margin-right: 10px;">Edit</a>
-                            <form action="{% url 'delete_workshop' workshop.id %}" method="post" style="display: inline;" onsubmit="return confirm('Are you sure?');">
-                                {% csrf_token %}
-                                <button type="submit" style="background: none; border: none; color: #e74c3c; cursor: pointer;">Delete</button>
-                            </form>
-                        </td>
                     </tr>
                     {% endfor %}
                 </tbody>
@@ -143,12 +117,7 @@
 
     <!-- Programs Section -->
     <div class="section">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-            <h3 style="border-bottom: none; margin-bottom: 0; padding-bottom: 0;">My Programs</h3>
-            <a href="{% url 'create_program' %}" style="text-decoration: none;">
-                <button style="padding: 10px 20px; background: #111; color: white; border-radius: 20px; border: none; cursor: pointer; font-size: 13px;">+ Create New Program</button>
-            </a>
-        </div>
+        <h3 style="border-bottom: none; margin-bottom: 20px; padding-bottom: 0;">My Programs</h3>
         {% if programs %}
             <table>
                 <thead>
@@ -156,7 +125,6 @@
                         <th>Title</th>
                         <th>Seats</th>
                         <th>Participants</th>
-                        <th>Actions</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -170,13 +138,6 @@
                                     <span class="badge">{{ reg.user.username }}</span>
                                 {% endif %}
                             {% endfor %}
-                        </td>
-                        <td>
-                            <a href="{% url 'edit_program' program.id %}" style="text-decoration: none; color: #3498db; margin-right: 10px;">Edit</a>
-                            <form action="{% url 'delete_program' program.id %}" method="post" style="display: inline;" onsubmit="return confirm('Are you sure?');">
-                                {% csrf_token %}
-                                <button type="submit" style="background: none; border: none; color: #e74c3c; cursor: pointer;">Delete</button>
-                            </form>
                         </td>
                     </tr>
                     {% endfor %}

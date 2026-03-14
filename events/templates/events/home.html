@@ -109,8 +109,8 @@
     </div>
 
     <div class="step">
-        <h4>[02] EVENT & WORKSHOP MANAGEMENT</h4>
-        <p>Organizers can easily create, schedule, and manage wellness programs.</p>
+        <h4>[02] SESSION OVERVIEW</h4>
+        <p>Explore detailed schedules and information for upcoming wellness sessions.</p>
     </div>
 
     <div class="step">
@@ -121,17 +121,6 @@
     <div class="step">
         <h4>[04] FEEDBACK & GROWTH</h4>
         <p>Share feedback and track progress to improve your wellbeing journey.</p>
-    </div>
-</section>
-
-<section class="cta">
-    <h2>Start Your Wellness Journey Today</h2>
-    <div style="display: flex; justify-content: center; gap: 15px; flex-wrap: wrap;">
-        {% if user.is_authenticated and user.profile.role == 'Organizer' %}
-            <a href="{% url 'create_event' %}"><button>Host an Event</button></a>
-            <a href="{% url 'create_workshop' %}"><button>Host a Workshop</button></a>
-            <a href="{% url 'create_program' %}"><button>Host a Program</button></a>
-        {% endif %}
     </div>
 </section>
 

@@ -1,6 +1,6 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from .models import Event, Workshop, Program, Registration, WorkshopRegistration, ProgramRegistration
-from .forms import WorkshopForm, EventForm, ProgramForm, ContactForm
+from .forms import ContactForm
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.core.mail import send_mail
@@ -166,129 +166,6 @@ def organizer_dashboard(request):
         'program_regs': program_registrations,
     }
     return render(request, 'events/organizer_dashboard.html', context)
-
-@login_required(login_url='/users/login/')
-def create_workshop(request):
-    if request.user.profile.role != 'Organizer':
-        messages.error(request, "Only Organizers can host workshops.")
-        return redirect('home')
-    
-    if request.method == 'POST':
-        form = WorkshopForm(request.POST, request.FILES)
-        if form.is_valid():
-            workshop = form.save(commit=False)
-            workshop.instructor = request.user
-            workshop.seats_available = workshop.capacity
-            workshop.save()
-            messages.success(request, f"Workshop '{workshop.title}' created successfully!")
-            return redirect('organizer_dashboard')
-    else:
-        form = WorkshopForm()
-    
-    return render(request, 'events/create_workshop.html', {'form': form})
-
-@login_required(login_url='/users/login/')
-def edit_workshop(request, workshop_id):
-    workshop = get_object_or_404(Workshop, id=workshop_id, instructor=request.user)
-    if request.method == 'POST':
-        form = WorkshopForm(request.POST, request.FILES, instance=workshop)
-        if form.is_valid():
-            form.save()
-            messages.success(request, f"Workshop '{workshop.title}' updated successfully!")
-            return redirect('organizer_dashboard')
-    else:
-        form = WorkshopForm(instance=workshop)
-    return render(request, 'events/create_workshop.html', {'form': form, 'edit': True})
-
-@login_required(login_url='/users/login/')
-def delete_workshop(request, workshop_id):
-    workshop = get_object_or_404(Workshop, id=workshop_id, instructor=request.user)
-    if request.method == 'POST':
-        workshop.delete()
-        messages.success(request, "Workshop deleted successfully!")
-    return redirect('organizer_dashboard')
-
-@login_required(login_url='/users/login/')
-def create_event(request):
-    if request.user.profile.role != 'Organizer':
-        messages.error(request, "Only Organizers can host events.")
-        return redirect('home')
-    
-    if request.method == 'POST':
-        form = EventForm(request.POST, request.FILES)
-        if form.is_valid():
-            event = form.save(commit=False)
-            event.instructor = request.user
-            event.seats_available = event.capacity
-            event.save()
-            messages.success(request, f"Event '{event.title}' created successfully!")
-            return redirect('organizer_dashboard')
-    else:
-        form = EventForm()
-    
-    return render(request, 'events/create_event.html', {'form': form})
-
-@login_required(login_url='/users/login/')
-def edit_event(request, event_id):
-    event = get_object_or_404(Event, id=event_id, instructor=request.user)
-    if request.method == 'POST':
-        form = EventForm(request.POST, request.FILES, instance=event)
-        if form.is_valid():
-            form.save()
-            messages.success(request, f"Event '{event.title}' updated successfully!")
-            return redirect('organizer_dashboard')
-    else:
-        form = EventForm(instance=event)
-    return render(request, 'events/create_event.html', {'form': form, 'edit': True})
-
-@login_required(login_url='/users/login/')
-def delete_event(request, event_id):
-    event = get_object_or_404(Event, id=event_id, instructor=request.user)
-    if request.method == 'POST':
-        event.delete()
-        messages.success(request, "Event deleted successfully!")
-    return redirect('organizer_dashboard')
-
-@login_required(login_url='/users/login/')
-def create_program(request):
-    if request.user.profile.role != 'Organizer':
-        messages.error(request, "Only Organizers can host programs.")
-        return redirect('home')
-    
-    if request.method == 'POST':
-        form = ProgramForm(request.POST, request.FILES)
-        if form.is_valid():
-            program = form.save(commit=False)
-            program.instructor = request.user
-            # The 'seats_available' field is directly in the form for Programs
-            program.save()
-            messages.success(request, f"Program '{program.title}' created successfully!")
-            return redirect('organizer_dashboard')
-    else:
-        form = ProgramForm()
-    
-    return render(request, 'events/create_program.html', {'form': form})
-
-@login_required(login_url='/users/login/')
-def edit_program(request, program_id):
-    program = get_object_or_404(Program, id=program_id, instructor=request.user)
-    if request.method == 'POST':
-        form = ProgramForm(request.POST, request.FILES, instance=program)
-        if form.is_valid():
-            form.save()
-            messages.success(request, f"Program '{program.title}' updated successfully!")
-            return redirect('organizer_dashboard')
-    else:
-        form = ProgramForm(instance=program)
-    return render(request, 'events/create_program.html', {'form': form, 'edit': True})
-
-@login_required(login_url='/users/login/')
-def delete_program(request, program_id):
-    program = get_object_or_404(Program, id=program_id, instructor=request.user)
-    if request.method == 'POST':
-        program.delete()
-        messages.success(request, "Program deleted successfully!")
-    return redirect('organizer_dashboard')
 
 from django.core.mail import send_mail
 from django.conf import settings

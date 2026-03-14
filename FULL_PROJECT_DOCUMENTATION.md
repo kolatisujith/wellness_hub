@@ -1,7 +1,7 @@
 # WELLNESS HUB: THE DEFINITIVE PROJECT DOCUMENTATION
 
 **Institution:** Wellness Academic Research
-**Project Title:** Wellness Hub Full-Stack Management System
+**Project Title:** Wellness Hub Holistic Discovery System
 **Principal Developer:** Sujith
 **Document Version:** 2.0.0 (Final Release)
 **Date of Issue:** 2026-03-02
@@ -11,7 +11,7 @@
 
 ## 1. ABSTRACT
 
-The **Wellness Hub** is an advanced, multi-tier web application designed to orchestrate the discovery and management of holistic health services. The platform serves as a bridge between specialized wellness organizers and participants seeking physical, mental, and emotional growth. By integrating modern design paradigms like glassmorphism and dark themes with robust backend principles such as database atomicity and decoupled configuration, Wellness Hub represents a production-ready solution for the wellness industry. This documentation provides an exhaustive breakdown of every architectural component, security implementation, and the complete source code comprising the project.
+The **Wellness Hub** is an advanced, multi-tier web application designed to facilitate the discovery and registration of holistic health services. The platform serves as a central directory for specialized wellness events, workshops, and programs, connecting participants with opportunities for physical, mental, and emotional growth. By integrating modern design paradigms like glassmorphism and dark themes with robust backend principles such as database atomicity and decoupled configuration, Wellness Hub represents a production-ready solution for the wellness industry. This documentation provides an exhaustive breakdown of every architectural component, security implementation, and the complete source code comprising the project.
 
 ---
 
@@ -274,7 +274,7 @@ The core logic for registration, dashboard management, and search.
 ```python
 from django.shortcuts import render, get_object_or_404, redirect
 from .models import Event, Workshop, Program, Registration, WorkshopRegistration, ProgramRegistration
-from .forms import WorkshopForm, EventForm, ProgramForm, ContactForm
+from .forms import ContactForm
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.core.mail import send_mail
@@ -398,7 +398,7 @@ def about_page(request):
 
 @login_required(login_url='/users/login/')
 def organizer_dashboard(request):
-    """Hub for Organizers to manage their content and view participants."""
+    """View for Organizers to track their content and view participants."""
     if request.user.profile.role != 'Organizer':
         messages.error(request, "Access denied. You must be an organizer to view this page.")
         return redirect('home')
@@ -416,121 +416,6 @@ def organizer_dashboard(request):
         'program_regs': ProgramRegistration.objects.filter(program__in=my_programs).select_related('user', 'program'),
     }
     return render(request, 'events/organizer_dashboard.html', context)
-
-# --- CRUD Operations for Organizers ---
-
-@login_required(login_url='/users/login/')
-def create_workshop(request):
-    if request.user.profile.role != 'Organizer':
-        return redirect('home')
-    if request.method == 'POST':
-        form = WorkshopForm(request.POST, request.FILES)
-        if form.is_valid():
-            workshop = form.save(commit=False)
-            workshop.instructor = request.user
-            workshop.seats_available = workshop.capacity
-            workshop.save()
-            messages.success(request, f"Workshop '{workshop.title}' created successfully!")
-            return redirect('organizer_dashboard')
-    else:
-        form = WorkshopForm()
-    return render(request, 'events/create_workshop.html', {'form': form})
-
-@login_required(login_url='/users/login/')
-def edit_workshop(request, workshop_id):
-    workshop = get_object_or_404(Workshop, id=workshop_id, instructor=request.user)
-    if request.method == 'POST':
-        form = WorkshopForm(request.POST, request.FILES, instance=workshop)
-        if form.is_valid():
-            form.save()
-            messages.success(request, f"Workshop updated successfully!")
-            return redirect('organizer_dashboard')
-    else:
-        form = WorkshopForm(instance=workshop)
-    return render(request, 'events/create_workshop.html', {'form': form, 'edit': True})
-
-@login_required(login_url='/users/login/')
-def delete_workshop(request, workshop_id):
-    workshop = get_object_or_404(Workshop, id=workshop_id, instructor=request.user)
-    if request.method == 'POST':
-        workshop.delete()
-        messages.success(request, "Workshop deleted successfully!")
-    return redirect('organizer_dashboard')
-
-@login_required(login_url='/users/login/')
-def create_event(request):
-    if request.user.profile.role != 'Organizer':
-        return redirect('home')
-    if request.method == 'POST':
-        form = EventForm(request.POST, request.FILES)
-        if form.is_valid():
-            event = form.save(commit=False)
-            event.instructor = request.user
-            event.seats_available = event.capacity
-            event.save()
-            messages.success(request, f"Event created successfully!")
-            return redirect('organizer_dashboard')
-    else:
-        form = EventForm()
-    return render(request, 'events/create_event.html', {'form': form})
-
-@login_required(login_url='/users/login/')
-def edit_event(request, event_id):
-    event = get_object_or_404(Event, id=event_id, instructor=request.user)
-    if request.method == 'POST':
-        form = EventForm(request.POST, request.FILES, instance=event)
-        if form.is_valid():
-            form.save()
-            messages.success(request, f"Event updated successfully!")
-            return redirect('organizer_dashboard')
-    else:
-        form = EventForm(instance=event)
-    return render(request, 'events/create_event.html', {'form': form, 'edit': True})
-
-@login_required(login_url='/users/login/')
-def delete_event(request, event_id):
-    event = get_object_or_404(Event, id=event_id, instructor=request.user)
-    if request.method == 'POST':
-        event.delete()
-        messages.success(request, "Event deleted successfully!")
-    return redirect('organizer_dashboard')
-
-@login_required(login_url='/users/login/')
-def create_program(request):
-    if request.user.profile.role != 'Organizer':
-        return redirect('home')
-    if request.method == 'POST':
-        form = ProgramForm(request.POST, request.FILES)
-        if form.is_valid():
-            program = form.save(commit=False)
-            program.instructor = request.user
-            program.save()
-            messages.success(request, f"Program created successfully!")
-            return redirect('organizer_dashboard')
-    else:
-        form = ProgramForm()
-    return render(request, 'events/create_program.html', {'form': form})
-
-@login_required(login_url='/users/login/')
-def edit_program(request, program_id):
-    program = get_object_or_404(Program, id=program_id, instructor=request.user)
-    if request.method == 'POST':
-        form = ProgramForm(request.POST, request.FILES, instance=program)
-        if form.is_valid():
-            form.save()
-            messages.success(request, f"Program updated successfully!")
-            return redirect('organizer_dashboard')
-    else:
-        form = ProgramForm(instance=program)
-    return render(request, 'events/create_program.html', {'form': form, 'edit': True})
-
-@login_required(login_url='/users/login/')
-def delete_program(request, program_id):
-    program = get_object_or_404(Program, id=program_id, instructor=request.user)
-    if request.method == 'POST':
-        program.delete()
-        messages.success(request, "Program deleted successfully!")
-    return redirect('organizer_dashboard')
 
 # --- Contact Page Logic ---
 
@@ -561,39 +446,11 @@ Message:
     organizer = User.objects.filter(is_superuser=True).first()
     return render(request, 'events/contact.html', {'form': form, 'organizer': organizer})
 ```
+```
 
 #### 4.2.3 forms.py
 ```python
 from django import forms
-from .models import Workshop, Event, Program
-
-class WorkshopForm(forms.ModelForm):
-    class Meta:
-        model = Workshop
-        fields = ['title', 'description', 'category', 'date', 'time', 'capacity', 'image']
-        widgets = {
-            'date': forms.DateInput(attrs={'type': 'date'}),
-            'time': forms.TimeInput(attrs={'type': 'time'}),
-            'description': forms.Textarea(attrs={'rows': 4}),
-        }
-
-class EventForm(forms.ModelForm):
-    class Meta:
-        model = Event
-        fields = ['title', 'description', 'category', 'date', 'time', 'capacity', 'image']
-        widgets = {
-            'date': forms.DateInput(attrs={'type': 'date'}),
-            'time': forms.TimeInput(attrs={'type': 'time'}),
-            'description': forms.Textarea(attrs={'rows': 4}),
-        }
-
-class ProgramForm(forms.ModelForm):
-    class Meta:
-        model = Program
-        fields = ['title', 'description', 'category', 'duration', 'seats_available', 'image']
-        widgets = {
-            'description': forms.Textarea(attrs={'rows': 4}),
-        }
 
 class ContactForm(forms.Form):
     name = forms.CharField(max_length=100)
@@ -619,15 +476,6 @@ urlpatterns = [
     path('programs/<int:program_id>/register/', views.register_program, name='register_program'),
     path('about/', views.about_page, name='about'),
     path('organizer-dashboard/', views.organizer_dashboard, name='organizer_dashboard'),
-    path('create-workshop/', views.create_workshop, name='create_workshop'),
-    path('edit-workshop/<int:workshop_id>/', views.edit_workshop, name='edit_workshop'),
-    path('delete-workshop/<int:workshop_id>/', views.delete_workshop, name='delete_workshop'),
-    path('create-event/', views.create_event, name='create_event'),
-    path('edit-event/<int:event_id>/', views.edit_event, name='edit_event'),
-    path('delete-event/<int:event_id>/', views.delete_event, name='delete_event'),
-    path('create-program/', views.create_program, name='create_program'),
-    path('edit-program/<int:program_id>/', views.edit_program, name='edit_program'),
-    path('delete-program/<int:program_id>/', views.delete_program, name='delete_program'),
     path('contact/', views.contact_page, name='contact'),
 ]
 ```

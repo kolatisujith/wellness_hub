@@ -396,29 +396,7 @@ def program_detail(request, program_id):
 def about_page(request):
     return render(request, 'events/about.html')
 
-@login_required(login_url='/users/login/')
-def organizer_dashboard(request):
-    """View for Organizers to track their content and view participants."""
-    if request.user.profile.role != 'Organizer':
-        messages.error(request, "Access denied. You must be an organizer to view this page.")
-        return redirect('home')
-    
-    my_events = Event.objects.filter(instructor=request.user)
-    my_workshops = Workshop.objects.filter(instructor=request.user)
-    my_programs = Program.objects.filter(instructor=request.user)
-    
-    context = {
-        'events': my_events,
-        'workshops': my_workshops,
-        'programs': my_programs,
-        'event_regs': Registration.objects.filter(event__in=my_events).select_related('user', 'event'),
-        'workshop_regs': WorkshopRegistration.objects.filter(workshop__in=my_workshops).select_related('user', 'workshop'),
-        'program_regs': ProgramRegistration.objects.filter(program__in=my_programs).select_related('user', 'program'),
-    }
-    return render(request, 'events/organizer_dashboard.html', context)
-
 # --- Contact Page Logic ---
-
 def contact_page(request):
     """Displays contact info and processes user feedback."""
     initial_data = {}
@@ -475,7 +453,6 @@ urlpatterns = [
     path('programs/<int:program_id>/', views.program_detail, name='program_detail'),
     path('programs/<int:program_id>/register/', views.register_program, name='register_program'),
     path('about/', views.about_page, name='about'),
-    path('organizer-dashboard/', views.organizer_dashboard, name='organizer_dashboard'),
     path('contact/', views.contact_page, name='contact'),
 ]
 ```
@@ -528,11 +505,11 @@ from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
 
 @login_required(login_url='/users/login/')
 def profile_view(request):
-    """Aggregates all user registrations for the personal dashboard."""
+    """Aggregates all user registrations and, for organizers, their led sessions and attendee rosters."""
     event_regs = Registration.objects.filter(user=request.user).select_related('event')
     workshop_regs = WorkshopRegistration.objects.filter(user=request.user).select_related('workshop')
     program_regs = ProgramRegistration.objects.filter(user=request.user).select_related('program')
-    
+
     context = {
         'event_regs': event_regs,
         'workshop_regs': workshop_regs,
@@ -542,8 +519,23 @@ def profile_view(request):
         'program_count': program_regs.count(),
         'total_registrations': event_regs.count() + workshop_regs.count() + program_regs.count(),
     }
-    return render(request, 'users/profile.html', context)
 
+    if request.user.profile.role == 'Organizer':
+        my_events = Event.objects.filter(instructor=request.user)
+        my_workshops = Workshop.objects.filter(instructor=request.user)
+        my_programs = Program.objects.filter(instructor=request.user)
+        
+        context.update({
+            'is_organizer': True,
+            'my_events': my_events,
+            'my_workshops': my_workshops,
+            'my_programs': my_programs,
+            'event_attendees': Registration.objects.filter(event__in=my_events).select_related('user', 'event'),
+            'workshop_attendees': WorkshopRegistration.objects.filter(workshop__in=my_workshops).select_related('user', 'workshop'),
+            'program_attendees': ProgramRegistration.objects.filter(program__in=my_programs).select_related('user', 'program'),
+        })
+
+    return render(request, 'users/profile.html', context)
 def login_view(request):
     if request.method == 'POST':
         form = AuthenticationForm(request, data=request.POST)
@@ -665,7 +657,7 @@ nav a { margin-left: 30px; text-decoration: none; color: #111; font-size: 14px; 
         <a href="{% url 'contact' %}">Contact</a>
         {% if user.is_authenticated %}
             {% if user.profile.role == 'Organizer' %}
-                <a href="{% url 'organizer_dashboard' %}">Dashboard</a>
+                <!-- Dashboard moved to Profile -->
             {% endif %}
             <a href="{% url 'profile' %}" class="auth-btn login-btn">Profile</a>
             <a href="{% url 'logout' %}" class="auth-btn login-btn" onclick="return confirm('Are you sure you want to log out?');">Logout</a>

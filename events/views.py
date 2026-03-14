@@ -142,31 +142,6 @@ def program_detail(request, program_id):
 def about_page(request):
     return render(request, 'events/about.html')
 
-@login_required(login_url='/users/login/')
-def organizer_dashboard(request):
-    if request.user.profile.role != 'Organizer':
-        messages.error(request, "Access denied. You must be an organizer to view this page.")
-        return redirect('home')
-    
-    my_events = Event.objects.filter(instructor=request.user)
-    my_workshops = Workshop.objects.filter(instructor=request.user)
-    my_programs = Program.objects.filter(instructor=request.user)
-    
-    # We can fetch registrations for each
-    event_registrations = Registration.objects.filter(event__in=my_events).select_related('user', 'event')
-    workshop_registrations = WorkshopRegistration.objects.filter(workshop__in=my_workshops).select_related('user', 'workshop')
-    program_registrations = ProgramRegistration.objects.filter(program__in=my_programs).select_related('user', 'program')
-    
-    context = {
-        'events': my_events,
-        'workshops': my_workshops,
-        'programs': my_programs,
-        'event_regs': event_registrations,
-        'workshop_regs': workshop_registrations,
-        'program_regs': program_registrations,
-    }
-    return render(request, 'events/organizer_dashboard.html', context)
-
 from django.core.mail import send_mail
 from django.conf import settings
 from django.contrib.auth.models import User

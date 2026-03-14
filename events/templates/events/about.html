@@ -185,7 +185,7 @@
         <a href="{% url 'about' %}">About</a>
         {% if user.is_authenticated %}
             {% if user.profile.role == 'Organizer' %}
-                <a href="{% url 'organizer_dashboard' %}">Dashboard</a>
+                <!-- Dashboard moved to Profile -->
             {% endif %}
             <a href="{% url 'profile' %}">Profile</a>
             <a href="{% url 'logout' %}">Logout</a>

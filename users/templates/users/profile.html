@@ -135,7 +135,7 @@
             <a href="{% url 'workshops' %}">Workshops</a>
             <a href="{% url 'programs' %}">Programs</a>
             {% if user.profile.role == 'Organizer' %}
-                <a href="{% url 'organizer_dashboard' %}">Dashboard</a>
+                <!-- No need for a separate Dashboard link anymore -->
             {% endif %}
             <a href="{% url 'logout' %}" style="color: #c0392b;" onclick="return confirm('Are you sure you want to log out?');">Logout</a>
         </nav>
@@ -156,6 +156,81 @@
                 <!-- Could add Edit Profile here later -->
             </div>
         </div>
+
+        {% if is_organizer %}
+        <!-- 🔥 Organizer/Instructor Section -->
+        <div class="organizer-section" style="margin-bottom: 80px; padding: 40px; background: rgba(17, 17, 17, 0.03); border-radius: 30px; border: 1px solid rgba(0,0,0,0.05);">
+            <div class="section-header" style="margin-bottom: 30px; border-bottom: 2px solid #111; padding-bottom: 10px;">
+                <h3 style="font-family: 'Playfair Display', serif; font-size: 32px; color: #111;">Instructor Dashboard</h3>
+                <p style="font-size: 14px; color: #666; font-weight: 500;">Manage sessions you are leading and view attendee rosters.</p>
+            </div>
+
+            <!-- Sessions Managed -->
+            <div class="grid-section" style="margin-bottom: 50px;">
+                <h4 style="font-family: 'Inter', sans-serif; font-size: 18px; margin-bottom: 20px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;">My Led Sessions</h4>
+                <div class="grid-container">
+                    {% for event in my_events %}
+                    <div class="item-card" style="background: white;">
+                        <span class="type-label">EVENT</span>
+                        <h4>{{ event.title }}</h4>
+                        <div class="item-meta">
+                            <span>👥 {{ event.seats_available }} / {{ event.capacity }} Seats Left</span>
+                        </div>
+                        <a href="{% url 'event_detail' event.id %}" class="view-link">Manage Event</a>
+                    </div>
+                    {% endfor %}
+                    {% for workshop in my_workshops %}
+                    <div class="item-card" style="background: white;">
+                        <span class="type-label">WORKSHOP</span>
+                        <h4>{{ workshop.title }}</h4>
+                        <div class="item-meta">
+                            <span>👥 {{ workshop.seats_available }} / {{ workshop.capacity }} Seats Left</span>
+                        </div>
+                        <a href="{% url 'workshop_detail' workshop.id %}" class="view-link">Manage Workshop</a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Attendee Rosters -->
+            <div class="roster-section">
+                <h4 style="font-family: 'Inter', sans-serif; font-size: 18px; margin-bottom: 20px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;">Attendee Rosters</h4>
+                <div style="background: white; border-radius: 20px; padding: 25px; box-shadow: 0 5px 20px rgba(0,0,0,0.05);">
+                    {% if event_attendees or workshop_attendees or program_attendees %}
+                        <div style="overflow-x: auto;">
+                            <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 14px;">
+                                <thead style="border-bottom: 2px solid #eee;">
+                                    <tr>
+                                        <th style="padding: 12px; font-weight: 700;">Attendee</th>
+                                        <th style="padding: 12px; font-weight: 700;">Session</th>
+                                        <th style="padding: 12px; font-weight: 700;">Booked On</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for reg in event_attendees %}
+                                    <tr style="border-bottom: 1px solid #f9f9f9;">
+                                        <td style="padding: 12px;">{{ reg.user.username }} ({{ reg.user.email }})</td>
+                                        <td style="padding: 12px;"><span style="font-size: 10px; padding: 2px 6px; background: #eee; border-radius: 4px; margin-right: 5px;">EVENT</span> {{ reg.event.title }}</td>
+                                        <td style="padding: 12px;">{{ reg.booked_at|date:"M d, Y" }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                    {% for reg in workshop_attendees %}
+                                    <tr style="border-bottom: 1px solid #f9f9f9;">
+                                        <td style="padding: 12px;">{{ reg.user.username }} ({{ reg.user.email }})</td>
+                                        <td style="padding: 12px;"><span style="font-size: 10px; padding: 2px 6px; background: #fdf2f2; border-radius: 4px; margin-right: 5px;">WORKSHOP</span> {{ reg.workshop.title }}</td>
+                                        <td style="padding: 12px;">{{ reg.booked_at|date:"M d, Y" }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p style="text-align: center; color: #888; padding: 20px;">No attendees have registered for your sessions yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
 
         <!-- 🔥 Stats Bar -->
         <div class="stats-bar">

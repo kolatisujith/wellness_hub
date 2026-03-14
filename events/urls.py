@@ -13,6 +13,5 @@ urlpatterns = [
     path('programs/<int:program_id>/', views.program_detail, name='program_detail'),
     path('programs/<int:program_id>/register/', views.register_program, name='register_program'),
     path('about/', views.about_page, name='about'),
-    path('organizer-dashboard/', views.organizer_dashboard, name='organizer_dashboard'),
     path('contact/', views.contact_page, name='contact'),
 ]

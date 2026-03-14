@@ -10,12 +10,16 @@ class RegistrationTests(TestCase):
     def setUp(self):
         self.client = Client()
         self.user = User.objects.create_user(username='testuser', password='password123')
-        # Profile is created by signal or manually in some setups, let's ensure it's there
-        self.profile, _ = Profile.objects.get_or_create(user=self.user, role='Participant')
+        # Profile is created by signal automatically now
+        self.profile = self.user.profile
+        self.profile.role = 'Participant'
+        self.profile.save()
         self.client.login(username='testuser', password='password123')
 
         self.organizer = User.objects.create_user(username='organizer', password='password123')
-        self.org_profile, _ = Profile.objects.get_or_create(user=self.organizer, role='Organizer')
+        self.org_profile = self.organizer.profile
+        self.org_profile.role = 'Organizer'
+        self.org_profile.save()
 
         self.future_date = timezone.now().date() + timedelta(days=10)
         self.past_date = timezone.now().date() - timedelta(days=10)
@@ -103,30 +107,18 @@ class RegistrationTests(TestCase):
         program.refresh_from_db()
         self.assertEqual(program.seats_available, 4)
 
-class OrganizerDashboardTests(TestCase):
-    def setUp(self):
-        self.client = Client()
-        self.organizer = User.objects.create_user(username='org1', password='password123')
-        self.profile = Profile.objects.create(user=self.organizer, role='Organizer')
-        self.client.login(username='org1', password='password123')
-
-        self.participant = User.objects.create_user(username='part1', password='password123')
-        Profile.objects.create(user=self.participant, role='Participant')
-
-    def test_organizer_dashboard_access_denied_for_participant(self):
-        self.client.login(username='part1', password='password123')
-        response = self.client.get(reverse('organizer_dashboard'))
-        self.assertRedirects(response, reverse('home'))
-
-    def test_organizer_dashboard_access_allowed_for_organizer(self):
-        response = self.client.get(reverse('organizer_dashboard'))
+    def test_organizer_profile_shows_instructing_sessions(self):
+        self.client.login(username='organizer', password='password123')
+        Event.objects.create(
+            title="Teaching Event",
+            date=self.future_date,
+            time="10:00:00",
+            capacity=10,
+            seats_available=10,
+            instructor=self.organizer,
+            category="Yoga"
+        )
+        response = self.client.get(reverse('profile'))
         self.assertEqual(response.status_code, 200)
-
-    def test_organizer_sees_only_their_events(self):
-        other_org = User.objects.create_user(username='org2', password='password123')
-        Event.objects.create(title="My Event", date="2026-05-05", time="10:00", capacity=10, seats_available=10, instructor=self.organizer)
-        Event.objects.create(title="Other Event", date="2026-05-05", time="10:00", capacity=10, seats_available=10, instructor=other_org)
-
-        response = self.client.get(reverse('organizer_dashboard'))
-        self.assertContains(response, "My Event")
-        self.assertNotContains(response, "Other Event")
+        self.assertContains(response, "Instructor Dashboard")
+        self.assertContains(response, "Teaching Event")

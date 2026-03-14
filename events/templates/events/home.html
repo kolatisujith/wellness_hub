@@ -34,7 +34,7 @@
 
         {% if user.is_authenticated %}
             {% if user.profile.role == 'Organizer' %}
-                <a href="{% url 'organizer_dashboard' %}">Dashboard</a>
+                <!-- Dashboard link removed, now in Profile -->
             {% endif %}
             <a href="{% url 'profile' %}" class="auth-btn login-btn">Profile</a>
             <a href="{% url 'logout' %}" class="auth-btn login-btn" onclick="return confirm('Are you sure you want to log out?');">Logout</a>
